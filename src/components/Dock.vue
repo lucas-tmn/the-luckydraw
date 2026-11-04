@@ -70,8 +70,8 @@ export default {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 16px;
-  width: min(620px, 100%);
+  gap: 24px;
+  width: min(800px, 100%);
   margin: 0 auto -34px;
   padding: 10px 16px 26px;
   border-radius: 18px;
@@ -107,6 +107,7 @@ export default {
   }
   &.right {
     align-items: flex-end;
+    padding-left: 12px;
   }
 }
 .keyhint {
