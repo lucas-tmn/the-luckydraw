@@ -1,0 +1,23 @@
+{
+  "name": "the-luckydraw",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build"
+  },
+  "dependencies": {
+    "@fontsource-variable/montserrat": "^5.0.0",
+    "core-js": "^3.4.3",
+    "vue": "^2.6.10"
+  },
+  "devDependencies": {
+    "@vue/cli-plugin-babel": "^4.1.0",
+    "@vue/cli-service": "^4.1.0",
+    "sass": "~1.32.13",
+    "sass-loader": "^8.0.2",
+    "vue-template-compiler": "^2.6.10"
+  },
+  "description": "A lucky-draw tool that runs entirely in the browser: 3D plasma sphere, prizes, repeat-winner rules, EN/VN."
+}
