@@ -22,6 +22,12 @@
             <label>{{ $t('prizeGift') }}</label>
             <input v-model="p.gift" class="input" maxlength="120" :placeholder="$t('prizeGiftPh')" />
           </div>
+          <label class="switch sp" :title="$t('specialTip')">
+            <input type="checkbox" :checked="p.special" @change="setSpecial(p.id, $event.target.checked)" />
+            <span class="track"></span>
+            <span>{{ $t('special') }}</span>
+            <small>{{ $t('specialTip') }}</small>
+          </label>
         </div>
 
         <div class="acts">
@@ -42,7 +48,7 @@
 
 <script>
 import Icon from '../ui/Icon';
-import { state, addPrize, removePrize, movePrize, wonCount } from '@/helper/store';
+import { state, addPrize, removePrize, movePrize, wonCount, setSpecial } from '@/helper/store';
 import { confirmDialog } from '@/helper/ui';
 import { t } from '@/helper/i18n';
 
@@ -55,6 +61,7 @@ export default {
     }
   },
   methods: {
+    setSpecial,
     add() {
       addPrize();
       this.$nextTick(() => {
@@ -122,7 +129,8 @@ export default {
   grid-template-columns: minmax(0, 1fr) 124px 176px;
   gap: 12px 22px;
   align-items: end;
-  .gift {
+  .gift,
+  .sp {
     grid-column: 1 / -1;
   }
   .field > label {
@@ -160,6 +168,14 @@ export default {
     .name {
       grid-column: 1 / -1;
     }
+  }
+}
+.sp {
+  small {
+    margin-left: 6px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--dim);
   }
 }
 </style>

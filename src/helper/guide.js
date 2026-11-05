@@ -24,7 +24,9 @@ export const GUIDE = {
         items: [
           'Each prize is a tab on the right. <b>Double-click</b> a tab to rename it; use <b>+ New prize</b> to add a prize.',
           'Set the total slots, winners per draw and the gift in <b>Settings → Prizes</b> (the order there is the tab order).',
-          'At the bottom of each tab, <b>Draw quota</b> shows drawn / total. <b>Reset</b> clears that prize’s winners (they return to the list) and <b>+</b> adds one more draw.'
+          'At the bottom of each tab, <b>Draw quota</b> shows drawn / total. <b>Reset</b> clears that prize’s winners (they return to the list) and <b>+</b> adds one more draw.',
+          'Tick <b>Special prize</b> on one prize (only one at a time): it spins for its own time (10 seconds by default, change it in <b>Settings → Program</b>) and ends with an energy-overload finale: the sphere charges up, overloads with lightning, then bursts.',
+          'When the sphere stops, the winners’ dots fly to the centre and the result opens automatically.'
         ]
       },
       {
@@ -40,7 +42,7 @@ export const GUIDE = {
       {
         h: '5. Program settings',
         items: [
-          '<b>Settings → Program</b>: event title and subtitle, and the spin time (set 0 to stop only with the Stop button).',
+          '<b>Settings → Program</b>: event title and subtitle, the spin time and the special-prize spin time (set 0 to stop only with the Stop button).',
           '<b>Settings → Data → Reset program</b> returns everything to its initial state (you will be asked to confirm).'
         ]
       },
@@ -77,7 +79,9 @@ export const GUIDE = {
         items: [
           'Mỗi giải là một tab bên phải. <b>Nhấp đúp</b> vào tab để đổi tên; dùng <b>+ Giải mới</b> để thêm giải.',
           'Đặt tổng số suất, số người/lượt quay và quà tặng trong <b>Cài đặt → Giải thưởng</b> (thứ tự ở đó chính là thứ tự tab).',
-          'Cuối mỗi tab, <b>Số lượng quay</b> hiển thị đã quay / tổng. <b>Đặt lại</b> xóa người trúng của giải đó (họ quay về danh sách) và nút <b>+</b> thêm một lượt quay.'
+          'Cuối mỗi tab, <b>Số lượng quay</b> hiển thị đã quay / tổng. <b>Đặt lại</b> xóa người trúng của giải đó (họ quay về danh sách) và nút <b>+</b> thêm một lượt quay.',
+          'Tick <b>Giải đặc biệt</b> ở một giải (chỉ một giải tại một thời điểm): giải này quay theo thời gian riêng (mặc định 10 giây, chỉnh tại <b>Cài đặt → Chương trình</b>) và kết thúc bằng màn quá tải năng lượng: quả cầu tích tụ năng lượng, quá tải tia điện rồi bùng nổ.',
+          'Khi quả cầu dừng, đốm sáng của người thắng bay ra giữa và kết quả tự động mở ra.'
         ]
       },
       {
@@ -93,7 +97,7 @@ export const GUIDE = {
       {
         h: '5. Cài đặt chương trình',
         items: [
-          '<b>Cài đặt → Chương trình</b>: tiêu đề và phụ đề sự kiện, và thời gian quay (đặt 0 để chỉ dừng bằng nút Dừng).',
+          '<b>Cài đặt → Chương trình</b>: tiêu đề và phụ đề sự kiện, thời gian quay và thời gian quay của giải đặc biệt (đặt 0 để chỉ dừng bằng nút Dừng).',
           '<b>Cài đặt → Dữ liệu → Đặt lại chương trình</b> đưa mọi thứ về trạng thái ban đầu (có hỏi xác nhận).'
         ]
       },

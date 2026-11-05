@@ -19,6 +19,15 @@
       </div>
       <div class="hint">{{ $t('spinHint') }}</div>
     </div>
+
+    <div class="field">
+      <label>{{ $t('specialTime') }}</label>
+      <div class="range">
+        <input v-model.number="c.specialSeconds" type="range" min="0" max="30" step="1" />
+        <b>{{ c.specialSeconds ? $t('seconds', { n: c.specialSeconds }) : $t('manual') }}</b>
+      </div>
+      <div class="hint">{{ $t('specialTimeHint') }}</div>
+    </div>
   </div>
 </template>
 

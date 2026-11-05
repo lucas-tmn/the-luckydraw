@@ -8,10 +8,12 @@ Participants appear as glowing dots that are pulled into a 3D plasma sphere; whe
 
 - **Plasma sphere** drawn on a 2D canvas, with lightning between dots while spinning (drag to rotate it).
 - **Prizes as tabs**: name, total slots, winners per spin and the gift. Add, remove and reorder prizes freely.
+- **Special prize**: tick one prize as special. It has its own spin time (10 s by default) and ends with an energy-overload finale: the sphere charges up, overloads with lightning, then bursts. No screen shake.
 - **Fair rules**: random picks use `crypto.getRandomValues`. By default nobody can win twice in the whole program; each prize has an *Allow repeat winners* exception.
 - **Participant list** you can paste from Excel (one name per line), or generate a sample list of any size.
 - **Results** per prize, remove a single result, export to **CSV**.
 - Synthesized sound (background groove, spin ticks, win chime) with no audio files; fullscreen; keyboard shortcuts (**Space/Enter** start, stop, continue; **Esc**).
+- The result opens automatically once the sphere stops and the winners' dots reach the centre.
 - Winners are only recorded when announced, so reloading mid-spin never loses a slot. Everything is auto-saved in the browser (`localStorage`).
 - Built-in **user guide** (EN/VN).
 

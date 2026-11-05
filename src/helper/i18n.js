@@ -12,6 +12,7 @@ const DICT = {
     guide: 'User guide',     collapse: 'Hide list', expand: 'Show list', results: 'Results', settings: 'Settings', soundOn: 'Sound on', soundOff: 'Sound off', fullscreen: 'Fullscreen',
     spinning: 'SPINNING', ready: 'READY', left: '{n} left', noPrizeYet: 'no prizes yet',
             hintStart: 'to start', hintStop: 'to stop', hintNext: 'to continue',
+    special: 'Special prize', specialTip: 'Only one prize can be special: it uses its own spin time (Settings → Program) and ends with an energy-overload finale.', specialTag: 'SPECIAL',
     allin: 'Allow repeat winners', allinTip: 'This prize only: people who already won (in any prize) can win again. Other prizes keep excluding past winners.',
     ctaStop: 'STOP', ctaPicking: 'PICKING…', ctaNoPrize: 'NO PRIZE', ctaOutPrize: 'ALL PRIZES DRAWN', ctaStart: 'START DRAW',
     participants: 'Participants', noParticipants: 'No participants yet.', noParticipantsHint: 'Go to <b>Settings → Participants</b> to import a list.',
@@ -34,6 +35,7 @@ const DICT = {
     
     
     spinTime: 'Spin time', seconds: '{n} s', manual: 'Manual', spinHint: 'The sphere stops automatically after this time. Set 0 to stop only with the Stop button.',
+    specialTime: 'Special prize spin time', specialTimeHint: 'Used for the prize marked as special (see Settings → Prizes). Default 10 seconds.',
     language: 'Language',
     // prizes tab
     prizesIntro: 'Each prize has a name, total slots (winners in all), winners per draw and a gift. The order below is the tab order on the main screen. Changes save automatically.',
@@ -69,6 +71,7 @@ const DICT = {
     guide: 'Hướng dẫn sử dụng',     collapse: 'Ẩn danh sách', expand: 'Hiện danh sách', results: 'Kết quả', settings: 'Cài đặt', soundOn: 'Bật âm thanh', soundOff: 'Tắt âm thanh', fullscreen: 'Toàn màn hình',
     spinning: 'ĐANG QUAY', ready: 'SẴN SÀNG', left: 'còn {n} suất', noPrizeYet: 'chưa có giải thưởng',
             hintStart: 'để bắt đầu', hintStop: 'để dừng', hintNext: 'để tiếp tục',
+    special: 'Giải đặc biệt', specialTip: 'Chỉ một giải được đặt là đặc biệt: dùng thời gian quay riêng (Cài đặt → Chương trình) và kết thúc bằng màn quá tải năng lượng.', specialTag: 'ĐẶC BIỆT',
     allin: 'Cho phép trúng lại', allinTip: 'Chỉ áp dụng cho giải này: người đã trúng (ở bất kỳ giải nào) vẫn có thể trúng lại. Các giải khác vẫn loại người đã trúng.',
     ctaStop: 'DỪNG', ctaPicking: 'ĐANG CHỌN…', ctaNoPrize: 'CHƯA CÓ GIẢI', ctaOutPrize: 'ĐÃ HẾT SUẤT', ctaStart: 'BẮT ĐẦU QUAY',
     participants: 'Người tham gia', noParticipants: 'Chưa có người tham gia.', noParticipantsHint: 'Vào <b>Cài đặt → Người tham gia</b> để nhập danh sách.',
@@ -88,6 +91,7 @@ const DICT = {
     
     
     spinTime: 'Thời gian quay', seconds: '{n} giây', manual: 'Thủ công', spinHint: 'Quả cầu tự dừng sau khoảng thời gian này. Chọn 0 để chỉ dừng khi bấm nút “Dừng”.',
+    specialTime: 'Thời gian quay giải đặc biệt', specialTimeHint: 'Áp dụng cho giải được đánh dấu đặc biệt (Cài đặt → Giải thưởng). Mặc định 10 giây.',
     language: 'Ngôn ngữ',
     prizesIntro: 'Mỗi giải gồm tên giải thưởng, tổng số suất (tổng số người trúng của giải), số người chọn mỗi lượt quay và phần quà. Thứ tự bên dưới là thứ tự các tab ở màn hình chính. Mọi thay đổi được lưu tự động.',
     prizeName: 'Tên giải thưởng', prizeQty: 'Tổng số suất', prizePer: 'Số người/lượt quay', prizeGift: 'Phần quà', prizeNamePh: 'VD: Giải Nhất', prizeGiftPh: 'VD: 01 chiếc Tivi LG OLED 55 inch',

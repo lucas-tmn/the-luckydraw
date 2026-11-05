@@ -26,7 +26,7 @@
           @blur="editing = ''"
         />
         <template v-else>
-          <span class="nm">{{ p.name || $t('unnamedPrize') }}</span>
+          <span class="nm"><Icon v-if="p.special" name="star" :size="10" class="sx" /> {{ p.name || $t('unnamedPrize') }}</span>
           <span class="bd">{{ won(p) }}/{{ p.quantity }}</span>
         </template>
       </button>
@@ -353,5 +353,9 @@ export default {
 .w-enter {
   opacity: 0;
   transform: translateX(24px);
+}
+.sx {
+  color: #ffd27a;
+  vertical-align: 1px;
 }
 </style>

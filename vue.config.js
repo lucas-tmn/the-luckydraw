@@ -4,5 +4,5 @@ module.exports = {
   lintOnSave: false,
   productionSourceMap: false,
   // Lets webpack 4 build on Node 17+ without NODE_OPTIONS=--openssl-legacy-provider
-  configureWebpack: { output: { hashFunction: 'sha256' } }
+  configureWebpack: { output: { hashFunction: 'sha256' }, performance: { hints: false } }
 };

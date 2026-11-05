@@ -15,7 +15,7 @@ const uid = () =>
     .slice(-3);
 
 export function newPrize(name, quantity) {
-  return { id: uid(), name: name || t('newPrize'), quantity: quantity || 1, perSpin: 1, gift: '', allowRepeat: false };
+  return { id: uid(), name: name || t('newPrize'), quantity: quantity || 1, perSpin: 1, gift: '', allowRepeat: false, special: false };
 }
 
 function defaultState() {
@@ -25,7 +25,8 @@ function defaultState() {
       title: defaults.title,
       subtitle: defaults.subtitle,
       total: defaults.people.length,
-      spinSeconds: 3
+      spinSeconds: 3,
+      specialSeconds: 10
     },
     prizes: [newPrize(t('sample1'), 1), newPrize(t('sample2'), 2), newPrize(t('sample3'), 3)],
     people: defaults.people.map((name, i) => ({ no: i + 1, name })), // [{ no, name }]
@@ -42,6 +43,7 @@ function normalize(raw) {
   delete cfg.allowRepeat;
   cfg.total = Math.max(1, Math.floor(Number(cfg.total)) || d.config.total);
   cfg.spinSeconds = Math.min(60, Math.max(0, Number(cfg.spinSeconds) || 0));
+  cfg.specialSeconds = Math.min(60, Math.max(0, Number(cfg.specialSeconds) || 0));
   const prizes = (Array.isArray(raw.prizes) ? raw.prizes : d.prizes)
     .filter(p => p && p.id)
     .map(p => ({
@@ -50,8 +52,13 @@ function normalize(raw) {
       quantity: Math.max(0, Math.floor(Number(p.quantity)) || 0),
       perSpin: Math.max(1, Math.min(500, Math.floor(Number(p.perSpin)) || 1)),
       gift: String(p.gift || ''),
-      allowRepeat: !!p.allowRepeat
+      allowRepeat: !!p.allowRepeat,
+      special: !!p.special
     }));
+  // Only one prize can be the special one: keep the first
+  prizes.forEach(p => {
+    if (p.special && p !== prizes.find(x => x.special)) p.special = false;
+  });
   const people = Array.isArray(raw.people) ? raw.people.filter(p => p && p.no > 0) : d.people;
   cfg.total = Math.max(cfg.total, people.reduce((m, p) => Math.max(m, p.no), 0));
   return {
@@ -125,6 +132,13 @@ export function addPrize() {
   const p = newPrize(t('prizeN', { n: state.prizes.length + 1 }), 1);
   state.prizes.push(p);
   return p;
+}
+
+/** Mark one prize as the special prize (only one at a time); pass `false` to clear it. */
+export function setSpecial(id, on) {
+  state.prizes.forEach(p => {
+    p.special = !!on && p.id === id;
+  });
 }
 
 export function removePrize(id) {

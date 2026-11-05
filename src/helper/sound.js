@@ -7,7 +7,7 @@
  */
 import { getPref, setPref } from './storage';
 
-const MASTER_GAIN = 0.63;
+const MASTER_GAIN = 0.82;
 
 let enabled = getPref('sound', true);
 let ctx = null;
@@ -15,6 +15,7 @@ let master = null;
 let noiseBuf = null;
 let bgm = null;
 let spin = null;
+let charge = null;
 
 function audioCtx() {
   if (!ctx) {
@@ -202,6 +203,62 @@ function startSpin(c) {
   };
 }
 
+// ---- special prize: rising energy riser and a final blast -----------------------
+function startCharge(c, ms) {
+  const b = bus(c, 0.6);
+  const t = c.currentTime;
+  const dur = Math.max(3, ms / 1000);
+  const mk = (type, f0, f1, g0, g1) => {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(g0, t);
+    g.gain.exponentialRampToValueAtTime(g1, t + dur);
+    o.connect(g);
+    g.connect(b);
+    o.start(t);
+    return { o, g };
+  };
+  const a = mk('sine', 110, 1700, 0.012, 0.085);
+  const d = mk('triangle', 55, 880, 0.01, 0.05);
+  // fast tremolo that speeds up: sounds like energy building
+  const lfo = c.createOscillator();
+  const lg = c.createGain();
+  lfo.frequency.setValueAtTime(3, t);
+  lfo.frequency.exponentialRampToValueAtTime(26, t + dur);
+  lg.gain.value = 0.03;
+  lfo.connect(lg);
+  lg.connect(a.g.gain);
+  lfo.start(t);
+  return {
+    stop(fast) {
+      fadeOut(b, c, fast ? 0.08 : 0.25);
+      [a.o, d.o, lfo].forEach(o => o.stop(c.currentTime + 0.4));
+    }
+  };
+}
+
+function playBoom(c) {
+  const t = c.currentTime;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(28, t + 0.9);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+  o.connect(g);
+  g.connect(master);
+  o.start(t);
+  o.stop(t + 1.2);
+  grain(c, master, 1800, 0.6, 0.9, 0.35, 'lowpass');
+  grain(c, master, 6000, 0.8, 0.5, 0.12, 'highpass');
+  [523.25, 784, 1046.5, 1568].forEach((f, i) => bell(c, master, f, 0.15 + i * 0.1, 2.2, 0.06));
+}
+
 // ---- win sound: a short chime ---------------------------------------------------
 function playChime(c) {
   [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(c, master, f, i * 0.13, 1.8, 0.07));
@@ -241,7 +298,26 @@ export const sound = {
   slowSpin() {
     if (spin) spin.slow();
   },
+  /** Special prize: riser that builds up for `ms` milliseconds. */
+  charge(ms) {
+    if (!enabled) return;
+    const c = audioCtx();
+    if (c) charge = startCharge(c, ms);
+  },
+  /** Special prize: the final blast. */
+  boom() {
+    if (charge) {
+      charge.stop(true);
+      charge = null;
+    }
+    const c = enabled && audioCtx();
+    if (c) playBoom(c);
+  },
   stopSpin(fast) {
+    if (charge) {
+      charge.stop(fast);
+      charge = null;
+    }
     if (!spin) return;
     const h = spin;
     spin = null;

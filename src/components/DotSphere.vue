@@ -23,6 +23,8 @@ export default {
     dots: { type: Array, default: () => [] },
     phase: { type: String, default: 'idle' },
     winners: { type: Array, default: () => [] },
+    special: Boolean,
+    chargeMs: { type: Number, default: 0 },
     getRowPoint: { type: Function, default: null }
   },
   data() {
@@ -41,7 +43,7 @@ export default {
       const e = this.engine;
       if (!e) return;
       const rp = no => (this.getRowPoint ? this.getRowPoint(no) : null);
-      if (n === 'spinning' && o === 'idle') e.gather(rp);
+      if (n === 'spinning' && o === 'idle') e.gather(rp, this.special ? this.chargeMs : 0);
       else if (n === 'slowing') e.slow(this.winners);
       else if (n === 'idle' && o !== 'idle') e.release(rp);
     }

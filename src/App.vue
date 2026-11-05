@@ -36,13 +36,13 @@
 
       <section class="stage">
         <div class="stage-sphere">
-          <DotSphere :dots="rows" :phase="phase" :winners="heroNos" :get-row-point="rowPoint" />
+          <DotSphere :dots="rows" :phase="phase" :winners="heroNos" :special="special" :charge-ms="chargeMs" :get-row-point="rowPoint" />
         </div>
         <Dock
           :phase="phase"
           :progress="progress"
           :seconds-left="secondsLeft"
-          :spin-seconds="state.config.spinSeconds"
+          :spin-seconds="spinMs / 1000"
           :remaining="remaining"
           :has-prize="!!prize"
           :allin.sync="allin"
@@ -52,7 +52,7 @@
           <template #status>
             <div class="stat" :class="{ live: locked }">
               <template v-if="prize">
-                <span class="st2" :title="prize.name">{{ prize.name }}</span>
+                <span class="st2" :title="prize.name">{{ prize.name }}<i v-if="special" class="spt"><Icon name="star" :size="10" />{{ $t('specialTag') }}</i></span>
                 <span class="st3">{{ $t('left', { n: remaining }) }}</span>
               </template>
               <span v-else class="st3">{{ $t('noPrizeYet') }}</span>
@@ -148,7 +148,19 @@ export default {
       return this.prizeRemaining;
     },
     locked() {
-      return this.phase === 'spinning' || this.phase === 'slowing';
+      return this.phase !== 'idle' && this.phase !== 'reveal';
+    },
+    /** The prize being drawn is the (single) special prize. */
+    special() {
+      return !!(this.prize && this.prize.special);
+    },
+    /** Spin time in ms (the special prize has its own setting). 0 = manual stop. */
+    spinMs() {
+      return (this.special ? state.config.specialSeconds : state.config.spinSeconds) * 1000;
+    },
+    /** Length of the special build-up (10 s when the spin is stopped manually); 0 for normal prizes. */
+    chargeMs() {
+      return this.special ? this.spinMs || 10000 : 0;
     },
     energy() {
       return this.phase === 'spinning' ? 1 : this.phase === 'slowing' ? 0.5 : 0;
@@ -224,9 +236,10 @@ export default {
       this.progress = 0;
       sound.stopBgm();
       sound.playSpin();
+      if (this.special) sound.charge(this.chargeMs);
 
-      const dur = state.config.spinSeconds * 1000;
-      this.secondsLeft = state.config.spinSeconds;
+      const dur = this.spinMs;
+      this.secondsLeft = Math.ceil(dur / 1000);
       if (dur > 0) {
         // The countdown starts once all dots have been pulled into the sphere
         this.tickStart = setTimeout(() => {
@@ -246,6 +259,8 @@ export default {
       clearInterval(this.tick);
       this.phase = 'slowing';
       sound.slowSpin();
+      if (this.special) sound.boom();
+      // The winners' dots fly to the centre, then the result opens automatically
       this.slowT = setTimeout(this.doReveal, SLOW_TOTAL);
     },
     doReveal() {
@@ -510,5 +525,21 @@ h1 {
   50% {
     opacity: 0.25;
   }
+}
+
+.spt {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #fff;
+  background: var(--grad);
+  vertical-align: 2px;
 }
 </style>
