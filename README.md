@@ -1,12 +1,35 @@
-# The Lucky Draw
+<h1 align="center">The Lucky Draw</h1>
 
-A lucky-draw tool for parties, raffles and team events. It runs entirely in the browser: no backend, no accounts, works offline once loaded.
+<p align="center">
+  A free, offline lucky-draw tool for parties, raffles and team events.<br/>
+  Participants become glowing dots in a 3D plasma sphere; the winners fly out with confetti.
+</p>
 
-Participants appear as glowing dots that are pulled into a 3D plasma sphere; when it slows down, the winners fly out to the centre with confetti. The interface is available in **English** and **Vietnamese**.
+<p align="center">
+  <img src="docs/demo.gif" alt="Special prize draw: the sphere charges up, overloads with lightning, bursts, and the winner is revealed" width="720" />
+</p>
+
+<p align="center">
+  <b>No backend · No sign-up · Works offline · English &amp; Vietnamese</b>
+</p>
+
+## Quick start (no coding needed)
+
+1. Download the latest zip from the [Releases](../../releases) page and unzip it.
+2. Open `index.html` in Chrome, Edge or Firefox (press the fullscreen button for a projector).
+3. Open **Settings**, paste your participants (one name per line) and set up the prizes. Press **Space** to draw.
+
+## Screenshots
+
+| Main screen | Special prize finale |
+|---|---|
+| ![Main screen](docs/home.jpg) | ![Special prize](docs/special.jpg) |
+| **Settings** | **Winner announcement** |
+| ![Settings](docs/settings.jpg) | ![Winner](docs/winner.jpg) |
 
 ## Features
 
-- **Plasma sphere** drawn on a 2D canvas, with lightning between dots while spinning (drag to rotate it).
+- **Plasma sphere** drawn on a 2D canvas, with lightning between dots while spinning.
 - **Prizes as tabs**: name, total slots, winners per spin and the gift. Add, remove and reorder prizes freely.
 - **Special prize**: tick one prize as special. It has its own spin time (10 s by default) and ends with an energy-overload finale: the sphere charges up, overloads with lightning, then bursts. No screen shake.
 - **Fair rules**: random picks use `crypto.getRandomValues`. By default nobody can win twice in the whole program; each prize has an *Allow repeat winners* exception.
