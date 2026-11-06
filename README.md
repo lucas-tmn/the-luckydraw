@@ -10,10 +10,16 @@
 </p>
 
 <p align="center">
+  <a href="https://lucas-tmn.github.io/the-luckydraw/"><b>▶ Live demo</b></a>
+</p>
+
+<p align="center">
   <b>No backend · No sign-up · Works offline · English &amp; Vietnamese</b>
 </p>
 
 ## Quick start (no coding needed)
+
+Try it online: **https://lucas-tmn.github.io/the-luckydraw/** — or run it offline:
 
 1. Download the latest zip from the [Releases](../../releases) page and unzip it.
 2. Open `index.html` in Chrome, Edge or Firefox (press the fullscreen button for a projector).
