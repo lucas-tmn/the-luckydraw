@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="sphere" :class="'is-' + mode">
+  <div ref="root" class="sphere" :class="['is-' + mode, { gone: hidden }]">
     <div ref="sq" class="sq" :style="{ width: size + 'px', height: size + 'px' }">
       <div class="halo"></div>
       <div class="beams"></div>
@@ -24,6 +24,8 @@ export default {
     phase: { type: String, default: 'idle' },
     winners: { type: Array, default: () => [] },
     special: Boolean,
+    /** fade the whole sphere away (flip reveal of the special prize) */
+    hidden: Boolean,
     chargeMs: { type: Number, default: 0 },
     getRowPoint: { type: Function, default: null }
   },
@@ -36,6 +38,9 @@ export default {
     }
   },
   watch: {
+    hidden(v) {
+      if (this.cv) this.cv.style.opacity = v ? '0' : '1';
+    },
     dots(v) {
       if (this.engine) this.engine.setDots(v);
     },
@@ -53,7 +58,7 @@ export default {
     const cv = document.createElement('canvas');
     cv.className = 'ld-dots-canvas';
     cv.setAttribute('aria-hidden', 'true');
-    cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:6;';
+    cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:6;transition:opacity 0.9s;';
     document.body.appendChild(cv);
     this.cv = cv;
     this.engine = new DotSphereEngine(cv, () => {
@@ -81,7 +86,7 @@ export default {
       const root = this.$refs.root;
       if (!sq || !root) return null;
       const r = sq.getBoundingClientRect();
-      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: Math.min(r.width, r.height) * 0.43, w: root.getBoundingClientRect().width };
+      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: Math.min(r.width, r.height) * 0.43, w: root.getBoundingClientRect().width, h: root.getBoundingClientRect().height };
     },
     hideWinners() {
       if (this.engine) this.engine.hideWinners();
@@ -119,6 +124,10 @@ export default {
 }
 .sq {
   position: relative;
+  transition: opacity 0.9s;
+}
+.gone .sq {
+  opacity: 0;
 }
 .drag {
   position: absolute;
