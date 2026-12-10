@@ -75,6 +75,17 @@ export default {
     if (this.cv && this.cv.parentNode) this.cv.parentNode.removeChild(this.cv);
   },
   methods: {
+    /** Centre and radius of the sphere on screen, and the width of the stage. */
+    getArea() {
+      const sq = this.$refs.sq;
+      const root = this.$refs.root;
+      if (!sq || !root) return null;
+      const r = sq.getBoundingClientRect();
+      return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, R: Math.min(r.width, r.height) * 0.43, w: root.getBoundingClientRect().width };
+    },
+    hideWinners() {
+      if (this.engine) this.engine.hideWinners();
+    },
     measure() {
       const r = this.$refs.root.getBoundingClientRect();
       this.size = Math.max(240, Math.floor(Math.min(r.width, r.height)));

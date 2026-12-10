@@ -5,6 +5,7 @@
         <h3>{{ $t('peopleTitle') }}</h3>
         <span class="chip">{{ $t('peopleCount', { n: names.length }) }}</span>
       </div>
+      <div class="hint">{{ $t('peopleFormat') }}</div>
       <textarea v-model="text" class="input" rows="11" :placeholder="$t('peoplePh')" spellcheck="false"></textarea>
     </section>
   </div>
@@ -19,7 +20,7 @@ import { t } from '@/helper/i18n';
 export default {
   name: 'PeopleTab',
   data() {
-    return { text: state.people.map(p => p.name).join('\n') };
+    return { text: state.people.map(p => (p.code ? p.code + ';' : '') + p.name).join('\n') };
   },
   computed: {
     names() {

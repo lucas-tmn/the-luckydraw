@@ -37,7 +37,7 @@
 
       <section class="stage">
         <div class="stage-sphere">
-          <DotSphere :dots="rows" :phase="phase" :winners="heroNos" :special="special" :charge-ms="chargeMs" :get-row-point="rowPoint" />
+          <DotSphere ref="sphere" :dots="rows" :phase="phase" :winners="heroNos" :special="special" :charge-ms="chargeMs" :get-row-point="rowPoint" />
         </div>
         <Dock
           :phase="phase"
@@ -65,6 +65,7 @@
       <PrizeTabs class="right" :selected-id="selectedId" :locked="locked" @select="selectedId = $event" @settings="openSettings('prizes')" />
     </main>
 
+    <FlipStage :show="flip.show" :items="flip.items" :get-area="flipArea" @done="flipDone" />
     <RevealOverlay :show="reveal.show" :prize="reveal.prize" :winners="reveal.winners" @close="closeReveal" />
     <GuideModal v-if="showGuide" @close="showGuide = false" />
     <ResultsModal v-if="showResults" @close="showResults = false" />
@@ -82,10 +83,11 @@ import PeopleRail from './components/PeopleRail';
 import PrizeTabs from './components/PrizeTabs';
 import Dock from './components/Dock';
 import RevealOverlay from './components/RevealOverlay';
+import FlipStage from './components/FlipStage';
 import ResultsModal from './components/ResultsModal';
 import GuideModal from './components/GuideModal';
 import SettingsModal from './components/SettingsModal';
-import { state, nameOf, wonSet, remainingOf, prizeById, commitWinners, flush } from './helper/store';
+import { state, nameOf, codeOf, wonSet, remainingOf, prizeById, commitWinners, flush } from './helper/store';
 import { i18n, setLang, t } from './helper/i18n';
 import { getPref, setPref } from './helper/storage';
 import { pick } from './helper/draw';
@@ -95,15 +97,16 @@ import { toast, ui } from './helper/ui';
 
 export default {
   name: 'App',
-  components: { Icon, UiHost, Ambient, DotSphere, PeopleRail, PrizeTabs, Dock, RevealOverlay, ResultsModal, GuideModal, SettingsModal },
+  components: { Icon, UiHost, Ambient, DotSphere, PeopleRail, PrizeTabs, Dock, RevealOverlay, FlipStage, ResultsModal, GuideModal, SettingsModal },
   data() {
     return {
       state,
-      phase: 'idle', // idle | spinning | slowing | reveal
+      phase: 'idle', // idle | spinning | slowing | flip (special prize) | reveal
       selectedId: '',
       progress: 0,
       secondsLeft: 0,
       reveal: { show: false, prize: null, winners: [] },
+      flip: { show: false, items: [] },
       heroNos: [],
       showSettings: false,
       settingsTab: 'people',
@@ -138,7 +141,7 @@ export default {
       const people = state.people.length
         ? state.people
         : Array.from({ length: Math.min(state.config.total, 300) }, (_, i) => ({ no: i + 1, name: '' }));
-      return people.map(p => ({ no: p.no, name: p.name }));
+      return people.map(p => ({ no: p.no, name: p.name, code: p.code }));
     },
     /** Numbers that can win in the current draw. */
     poolNos() {
@@ -262,7 +265,23 @@ export default {
       sound.slowSpin();
       if (this.special) sound.boom();
       // The winners' dots fly to the centre, then the result opens automatically
-      this.slowT = setTimeout(this.doReveal, SLOW_TOTAL);
+      this.slowT = setTimeout(this.special ? this.beginFlip : this.doReveal, SLOW_TOTAL);
+    },
+    /** Special prize: instead of showing the result at once, the winner's spark grows and bursts into one spark per character of the code. */
+    beginFlip() {
+      const items = this.pending.nos.map(no => ({ no, code: codeOf(no), name: nameOf(no) }));
+      if (!items.every(i => i.code)) return this.doReveal(); // no employee codes: nothing to flip
+      sound.stopSpin();
+      if (this.$refs.sphere) this.$refs.sphere.hideWinners();
+      this.flip = { show: true, items };
+      this.phase = 'flip';
+    },
+    flipArea() {
+      return this.$refs.sphere ? this.$refs.sphere.getArea() : null;
+    },
+    flipDone() {
+      this.flip = { show: false, items: [] };
+      this.doReveal();
     },
     doReveal() {
       const { prizeId, nos } = this.pending;
@@ -273,7 +292,7 @@ export default {
       this.reveal = {
         show: true,
         prize: prizeById(prizeId),
-        winners: nos.map(no => ({ no, name: nameOf(no) }))
+        winners: nos.map(no => ({ no, code: codeOf(no), name: nameOf(no) }))
       };
       this.pending = null;
       this.phase = 'reveal';

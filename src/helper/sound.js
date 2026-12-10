@@ -455,6 +455,63 @@ export const sound = {
     h.stop(fast);
   },
   /** Played when winners are announced. */
+  /** Flip reveal: the winning spark grows. */
+  grow() {
+    const c = enabled && audioCtx();
+    if (!c) return;
+    const t = c.currentTime;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(180, t);
+    o.frequency.exponentialRampToValueAtTime(1300, t + 1.65);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 1.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.8);
+    o.connect(g);
+    g.connect(master);
+    o.start(t);
+    o.stop(t + 1.9);
+    [0, 2, 4, 5, 7].forEach((n, i) => setTimeout(() => tink(c, master, SCALE[n] / 2, 0.05, 0), 250 + i * 270));
+  },
+  /** Flip reveal: the spark bursts into the digits. */
+  burst() {
+    const c = enabled && audioCtx();
+    if (!c) return;
+    grain(c, master, 3000, 0.7, 0.5, 0.12, 'highpass');
+    [0, 2, 4, 6, 8].forEach((n, i) => setTimeout(() => tink(c, master, SCALE[n], 0.08, (i - 2) * 0.4), i * 60));
+  },
+  /** Flip reveal: a digit is turned over (rises with each one). */
+  flip(n) {
+    const c = enabled && audioCtx();
+    if (!c) return;
+    tok(c, master, 520, 0.1, 0);
+    tink(c, master, SCALE[Math.min(SCALE.length - 1, (n || 1) + 1)], 0.1, 0);
+  },
+  /** Flip reveal: the troll face (two falling notes). */
+  troll() {
+    const c = enabled && audioCtx();
+    if (!c) return;
+    [[392, 0], [349.23, 0.28], [311.13, 0.56], [233.08, 0.84]].forEach(([f, d]) => {
+      const t = c.currentTime + d;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * (d > 0.7 ? 0.8 : 0.97), t + (d > 0.7 ? 0.7 : 0.26));
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + (d > 0.7 ? 0.75 : 0.28));
+      o.connect(g);
+      g.connect(master);
+      o.start(t);
+      o.stop(t + 0.8);
+    });
+  },
+  pop() {
+    const c = enabled && audioCtx();
+    if (c) blip(c, master, 900, 0.1);
+  },
   fanfare() {
     if (!enabled) return;
     if (!winAudio) winAudio = new Audio(winning);

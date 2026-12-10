@@ -37,7 +37,7 @@
 <script>
 import Modal from './ui/Modal';
 import Icon from './ui/Icon';
-import { state, nameOf, removeWinner } from '@/helper/store';
+import { state, nameOf, codeOf, removeWinner } from '@/helper/store';
 import { t } from '@/helper/i18n';
 import { confirmDialog, toast } from '@/helper/ui';
 import { downloadCsv } from '@/helper/csv';
@@ -52,7 +52,7 @@ export default {
     groups() {
       return state.prizes.map(prize => ({
         prize,
-        items: state.winners.filter(w => w.prizeId === prize.id).map(w => ({ no: w.no, at: w.at, name: nameOf(w.no) }))
+        items: state.winners.filter(w => w.prizeId === prize.id).map(w => ({ no: w.no, at: w.at, code: codeOf(w.no), name: nameOf(w.no) }))
       }));
     }
   },
@@ -73,7 +73,7 @@ export default {
       const rows = [t('csvHead').split(',')];
       this.groups.forEach(g =>
         g.items.forEach(it =>
-          rows.push([g.prize.name, g.prize.gift, it.no, it.name, new Date(it.at).toLocaleString()])
+          rows.push([g.prize.name, g.prize.gift, it.no, it.code, it.name, new Date(it.at).toLocaleString()])
         )
       );
       downloadCsv('lucky-draw-results.csv', rows);
