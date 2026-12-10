@@ -206,7 +206,7 @@ export default {
     color: #fff;
     background: var(--grad);
     border-color: transparent;
-    box-shadow: -6px 6px 20px rgba(124, 58, 237, 0.28);
+    box-shadow: -6px 6px 20px rgba(255, 106, 19, 0.28);
     .bd {
       background: rgba(0, 0, 0, 0.25);
       color: #fff;

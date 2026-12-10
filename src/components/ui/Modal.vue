@@ -59,7 +59,7 @@ export default {
   border-radius: 22px;
   background: linear-gradient(180deg, #1b1b20 0%, #121215 100%);
   border: 1px solid var(--line-2);
-  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(124, 58, 237, 0.08), 0 -1px 0 rgba(155, 92, 255, 0.5) inset;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 106, 19, 0.08), 0 -1px 0 rgba(255, 138, 61, 0.5) inset;
   animation: pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
   overflow: hidden;
 }
@@ -86,7 +86,7 @@ export default {
   height: 34px;
   border-radius: 10px;
   background: var(--grad);
-  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 6px 18px rgba(255, 106, 19, 0.4);
 }
 .m-x {
   display: grid;

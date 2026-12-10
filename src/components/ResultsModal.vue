@@ -141,8 +141,8 @@ export default {
 .cnt {
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(124, 58, 237, 0.16);
-  border: 1px solid rgba(155, 92, 255, 0.45);
+  background: rgba(255, 106, 19, 0.16);
+  border: 1px solid rgba(255, 138, 61, 0.45);
   color: var(--accent-3);
   font-size: 12.5px;
   font-weight: 800;

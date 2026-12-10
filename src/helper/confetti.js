@@ -2,7 +2,7 @@
  * Confetti on a 2D canvas, no external dependencies.
  * Colours follow the accent - white - gold theme.
  */
-const COLORS = ['#7c3aed', '#9b5cff', '#c4a5ff', '#ffffff', '#ffd166', '#f3ecff', '#6d28d9'];
+const COLORS = ['#ff6a13', '#ff8a3d', '#ffc08a', '#ffffff', '#ffd166', '#fff1e6', '#e5560a'];
 
 const rand = (a, b) => a + Math.random() * (b - a);
 

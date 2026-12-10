@@ -1,13 +1,13 @@
 /**
- * Plasma sphere on a 2D canvas: glowing multicolour dots rotating in 3D, light arcs, comets and
+ * Plasma sphere on a 2D canvas: glowing white dots rotating in 3D, orange light arcs, comets and
  * background particles. Dots are "pulled" from the name list into the sphere; when it stops,
  * the winners' dots fly to the centre and wait there (names are revealed by the app on click).
  *
  * Special prize: the engine also runs a three-phase sequence - energy charge (core glows, particles
- * are sucked in), overload (continuous lightning and sparks) and a final blast (flash, shockwaves,
+ * are sucked in), overload (sparks and a pulsing glow) and a final blast (flash, shockwaves,
  * shards). The screen itself never shakes.
  */
-import { PALETTE, colorIndex, GATHER_MS, GATHER_STAGGER_MS, GATHER_TOTAL, RETURN_MS, WIN_MS } from './dots';
+import { PALETTE, ACCENT, colorIndex, GATHER_MS, GATHER_STAGGER_MS, GATHER_TOTAL, RETURN_MS, WIN_MS } from './dots';
 
 const TAU = Math.PI * 2;
 const MAX_DOTS = 180;
@@ -49,8 +49,6 @@ export class DotSphereEngine {
     this.getArea = getArea;
     this.sprites = PALETTE.map(makeSprite);
     this.dots = [];
-    this.bolts = [];
-    this.boltAcc = 0;
     this.busy = false;
     this.pending = null;
     this.mode = 'idle';
@@ -71,13 +69,12 @@ export class DotSphereEngine {
     this.sP = 0;
     this.sp = null; // special-prize run: { t0, dur, fired, burstAt }
     this.fxp = []; // particles of the special effects
-    this.rays = []; // lightning of the overload phase
     this.pulseP = 0;
-    this.spAcc = { in: 0, ray: 0, spark: 0 };
+    this.spAcc = { in: 0, spark: 0 };
 
     const r = rngOf(20241104);
     // Great-circle arcs + comets travelling along them
-    this.arcs = [0, 5, 2, 4, 1, 6, 8, 3].map(ci => {
+    this.arcs = [0, 1, 2, 3, 4, 1, 0, 2].map(ci => {
       let n = [r() - 0.5, r() - 0.5, r() - 0.5];
       const nl = Math.hypot(n[0], n[1], n[2]) || 1;
       n = n.map(v => v / nl);
@@ -159,7 +156,6 @@ export class DotSphereEngine {
     this.winStarted = false;
     this.winners = [];
     this.fxp = [];
-    this.rays = [];
     this.sp = specialMs > 0 ? { t0: now + GATHER_TOTAL, dur: specialMs, fired: false, burstAt: 0 } : null;
     this.dots.forEach((d, i) => {
       const p = rowPoint(d.no) || this.fallback();
@@ -251,7 +247,6 @@ export class DotSphereEngine {
     this.winners = [];
     this.sp = null;
     this.fxp = [];
-    this.rays = [];
     if (!act.length) this.finish();
   }
 
@@ -336,76 +331,6 @@ export class DotSphereEngine {
     if (this.busy && m === 'idle' && this.dots.every(d => d.state === 'list')) this.finish();
   }
 
-  /** Small lightning bolts between dots passing close to each other (more when spinning fast). */
-  zaps(now, dt) {
-    const c = this.ctx;
-    const R = this.R;
-    const fast = this.mode === 'fast';
-    this.boltAcc += (fast ? 14 : this.mode === 'slow' ? 4 : 1.5) * dt;
-    const orb = [];
-    for (let i = 0; i < this.dots.length; i++) {
-      const d = this.dots[i];
-      if (d.state === 'orb' && d.alpha > 0.5 && d.dep > 0.3) orb.push(d);
-    }
-    while (this.boltAcc >= 1) {
-      this.boltAcc -= 1;
-      if (orb.length < 2 || this.bolts.length > 20) continue;
-      const a = orb[(Math.random() * orb.length) | 0];
-      let best = null;
-      let bd = 1e9;
-      for (let k = 0; k < orb.length; k++) {
-        const b = orb[k];
-        if (b === a) continue;
-        const dd = Math.hypot(b.sx - a.sx, b.sy - a.sy);
-        if (dd < bd && dd > R * 0.02) {
-          bd = dd;
-          best = b;
-        }
-      }
-      if (best && bd < R * (fast ? 0.3 : 0.22)) this.bolts.push({ a, b: best, t0: now, life: 110 + Math.random() * 100 });
-    }
-    if (!this.bolts.length) return;
-    c.globalCompositeOperation = 'lighter';
-    c.lineJoin = 'round';
-    c.lineCap = 'round';
-    const next = [];
-    for (let i = 0; i < this.bolts.length; i++) {
-      const B = this.bolts[i];
-      const k = (now - B.t0) / B.life;
-      if (k >= 1 || B.a.state !== 'orb' || B.b.state !== 'orb') continue;
-      next.push(B);
-      const al = (1 - k) * (0.65 + 0.35 * Math.random());
-      const x0 = B.a.sx;
-      const y0 = B.a.sy;
-      const dx = B.b.sx - x0;
-      const dy = B.b.sy - y0;
-      const len = Math.hypot(dx, dy) || 1;
-      const nx = -dy / len;
-      const ny = dx / len;
-      const seg = 6;
-      c.beginPath();
-      c.moveTo(x0, y0);
-      for (let s = 1; s < seg; s++) {
-        const u = s / seg;
-        const j = (Math.random() - 0.5) * len * 0.3;
-        c.lineTo(x0 + dx * u + nx * j, y0 + dy * u + ny * j);
-      }
-      c.lineTo(B.b.sx, B.b.sy);
-      const col = PALETTE[B.a.c];
-      c.globalAlpha = 1;
-      c.lineWidth = Math.max(2.5, R * 0.011);
-      c.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${0.3 * al})`;
-      c.stroke();
-      c.lineWidth = Math.max(1, R * 0.0036);
-      c.strokeStyle = `rgba(255,255,255,${0.85 * al})`;
-      c.stroke();
-      this.put(B.a.c, x0, y0, R * 0.11, 0.5 * al);
-      this.put(B.b.c, B.b.sx, B.b.sy, R * 0.11, 0.5 * al);
-    }
-    this.bolts = next;
-    c.globalAlpha = 1;
-  }
-
   // ----------------------------------------------------- special prize effects
   /** 0..1 progress of the energy build-up (0 when not a special draw or after the blast). */
   charge(now) {
@@ -419,7 +344,6 @@ export class DotSphereEngine {
     const s = this.sp;
     s.fired = true;
     s.burstAt = now;
-    this.rays = [];
     const R = this.R;
     for (let i = 0; i < 170; i++) {
       const a = Math.random() * TAU;
@@ -440,7 +364,7 @@ export class DotSphereEngine {
     const g = c.createRadialGradient(cx, cy, 0, cx, cy, rad);
     g.addColorStop(0, `rgba(255,246,232,${(0.16 + 0.5 * ch) * (0.82 + 0.18 * pu)})`);
     g.addColorStop(0.45, `rgba(255,170,90,${0.2 * ch})`);
-    g.addColorStop(1, 'rgba(140,70,245,0)');
+    g.addColorStop(1, 'rgba(255,106,19,0)');
     c.fillStyle = g;
     c.beginPath();
     c.arc(cx, cy, rad, 0, TAU);
@@ -450,13 +374,6 @@ export class DotSphereEngine {
     c.lineWidth = 3 + 6 * ch;
     c.strokeStyle = `rgba(255,236,210,${0.15 + 0.55 * ch * (0.7 + 0.3 * pu)})`;
     c.stroke();
-    if (ch > 0.6) {
-      // overload: the whole sphere flickers
-      c.fillStyle = `rgba(255,240,225,${Math.random() * 0.16 * ((ch - 0.6) / 0.4)})`;
-      c.beginPath();
-      c.arc(cx, cy, R, 0, TAU);
-      c.fill();
-    }
     // particles sucked into the core
     this.spAcc.in += (8 + 60 * ch) * dt;
     while (this.spAcc.in >= 1) {
@@ -466,7 +383,7 @@ export class DotSphereEngine {
     c.globalAlpha = 1;
   }
 
-  /** Effects drawn over the dots: overload lightning, sparks, flash, shockwaves. */
+  /** Effects drawn over the dots: sparks, flash, shockwaves. */
   specialOver(now, dt, ch) {
     const s = this.sp;
     if (!s) return;
@@ -476,15 +393,10 @@ export class DotSphereEngine {
     c.lineJoin = 'round';
     c.lineCap = 'round';
 
-    // overload: continuous lightning bursting out of the sphere + sparks
+    // overload: sparks flying out of the sphere
     const ov = ch > 0.6 ? (ch - 0.6) / 0.4 : 0;
     if (ov > 0) {
-      this.spAcc.ray += (12 + 40 * ov) * dt;
       this.spAcc.spark += (24 + 80 * ov) * dt;
-      while (this.spAcc.ray >= 1) {
-        this.spAcc.ray -= 1;
-        if (this.rays.length < 44) this.rays.push({ a: Math.random() * TAU, len: R * (0.35 + Math.random() * 0.95), t0: now, life: 90 + Math.random() * 90, rim: Math.random() < 0.3, w: 0.3 + Math.random() * 0.6, c: (Math.random() * PALETTE.length) | 0 });
-      }
       while (this.spAcc.spark >= 1) {
         this.spAcc.spark -= 1;
         if (this.fxp.length >= 420) continue;
@@ -493,49 +405,6 @@ export class DotSphereEngine {
         this.fxp.push({ k: 'spark', x: cx + Math.cos(a) * R * 0.98, y: cy + Math.sin(a) * R * 0.98, vx: Math.cos(a) * v, vy: Math.sin(a) * v + R * 0.15, t0: now, life: 350 + Math.random() * 550, c: (Math.random() * PALETTE.length) | 0, s: 0.03 + Math.random() * 0.04, drag: 1.2 });
       }
     }
-    const next = [];
-    for (let i = 0; i < this.rays.length; i++) {
-      const B = this.rays[i];
-      const k = (now - B.t0) / B.life;
-      if (k >= 1) continue;
-      next.push(B);
-      const al = (1 - k) * (0.6 + 0.4 * Math.random());
-      const col = PALETTE[B.c];
-      const pts = [];
-      if (B.rim) {
-        const span = 0.35 + B.w * 0.6;
-        for (let q = 0; q <= 9; q++) {
-          const a = B.a + (q / 9) * span;
-          const rr = R * (0.99 - 0.05 * Math.random());
-          pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
-        }
-      } else {
-        const ca = Math.cos(B.a);
-        const sa = Math.sin(B.a);
-        const segs = 9;
-        for (let q = 0; q <= segs; q++) {
-          const u = q / segs;
-          const rr = R * 0.96 + B.len * u;
-          const j = (Math.random() - 0.5) * R * 0.16 * Math.min(1, u * 3);
-          pts.push([cx + ca * rr - sa * j, cy + sa * rr + ca * j]);
-        }
-      }
-      const path = () => {
-        c.beginPath();
-        c.moveTo(pts[0][0], pts[0][1]);
-        for (let q = 1; q < pts.length; q++) c.lineTo(pts[q][0], pts[q][1]);
-      };
-      path();
-      c.lineWidth = Math.max(4, R * 0.022);
-      c.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${0.3 * al})`;
-      c.stroke();
-      path();
-      c.lineWidth = Math.max(1.6, R * 0.0065);
-      c.strokeStyle = `rgba(255,255,255,${0.95 * al})`;
-      c.stroke();
-    }
-    this.rays = next;
-
     // particles: sucked-in dust and flying sparks / shards
     const keep = [];
     for (let i = 0; i < this.fxp.length; i++) {
@@ -585,18 +454,6 @@ export class DotSphereEngine {
           c.strokeStyle = `rgba(255,255,255,${0.85 * (1 - k)})`;
           c.stroke();
         }
-        const kr = bt / 0.9;
-        if (kr < 1) {
-          for (let q = 0; q < 16; q++) {
-            const a = (q / 16) * TAU + 0.2;
-            c.beginPath();
-            c.moveTo(cx + Math.cos(a) * R * 0.9, cy + Math.sin(a) * R * 0.9);
-            c.lineTo(cx + Math.cos(a) * R * (1 + 3.2 * easeO(kr)), cy + Math.sin(a) * R * (1 + 3.2 * easeO(kr)));
-            c.lineWidth = 2 + (q % 3);
-            c.strokeStyle = `rgba(255,230,200,${0.7 * (1 - kr)})`;
-            c.stroke();
-          }
-        }
       }
     }
     c.globalAlpha = 1;
@@ -629,24 +486,24 @@ export class DotSphereEngine {
 
     c.globalCompositeOperation = 'lighter';
     g = c.createRadialGradient(cx - R * 0.3, cy - R * 0.35, 0, cx, cy, R);
-    g.addColorStop(0, `rgba(168,115,255,${0.12 + 0.1 * e})`);
-    g.addColorStop(0.6, 'rgba(124,58,237,0.05)');
-    g.addColorStop(0.92, `rgba(124,58,237,${0.1 + 0.14 * e})`);
-    g.addColorStop(1, `rgba(185,140,255,${0.3 + 0.2 * e})`);
+    g.addColorStop(0, `rgba(255,160,90,${0.12 + 0.1 * e})`);
+    g.addColorStop(0.6, 'rgba(255,106,19,0.05)');
+    g.addColorStop(0.92, `rgba(255,106,19,${0.1 + 0.14 * e})`);
+    g.addColorStop(1, `rgba(255,176,110,${0.3 + 0.2 * e})`);
     c.fillStyle = g;
     c.beginPath();
     c.arc(cx, cy, R, 0, TAU);
     c.fill();
     c.lineWidth = 8;
-    c.strokeStyle = `rgba(124,58,237,${0.12 + 0.1 * e})`;
+    c.strokeStyle = `rgba(255,106,19,${0.12 + 0.1 * e})`;
     c.stroke();
     c.lineWidth = 1.5;
-    c.strokeStyle = `rgba(210,185,255,${0.55 + 0.3 * e})`;
+    c.strokeStyle = `rgba(255,200,150,${0.55 + 0.3 * e})`;
     c.stroke();
 
     // Outer glow
     g = c.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * 1.55);
-    g.addColorStop(0, `rgba(140,70,245,${0.22 + 0.2 * e})`);
+    g.addColorStop(0, `rgba(255,106,19,${0.22 + 0.2 * e})`);
     g.addColorStop(0.45, `rgba(110,40,225,${0.07 + 0.08 * e})`);
     g.addColorStop(1, 'rgba(110,40,225,0)');
     c.fillStyle = g;
@@ -659,12 +516,12 @@ export class DotSphereEngine {
     c.beginPath();
     c.arc(cx, cy, R * 0.985, 0, TAU);
     c.clip();
-    const NEB = [2, 5, 4, 1];
+    const NEB = [0, 2, 1, 3];
     for (let k = 0; k < NEB.length; k++) {
       const ang = t * (0.3 + k * 0.07) + k * 1.6;
       const px = cx + Math.cos(ang) * R * 0.42;
       const py = cy + Math.sin(ang * 1.3) * R * 0.34;
-      const col = PALETTE[NEB[k]];
+      const col = ACCENT[NEB[k]];
       const ng = c.createRadialGradient(px, py, 0, px, py, R * 0.72);
       ng.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${0.15 + 0.06 * e})`);
       ng.addColorStop(1, `rgba(${col[0]},${col[1]},${col[2]},0)`);
@@ -676,9 +533,9 @@ export class DotSphereEngine {
     // Multicolour rim running around the sphere
     if (c.createConicGradient) {
       const cg = c.createConicGradient(t * 0.5, cx, cy);
-      const stops = [0, 2, 3, 4, 5, 6, 1, 0];
+      const stops = [0, 4, 1, 4, 0, 3, 2, 0];
       stops.forEach((pi, i) => {
-        const col = PALETTE[pi];
+        const col = ACCENT[pi];
         cg.addColorStop(i / (stops.length - 1), `rgba(${col[0]},${col[1]},${col[2]},0.9)`);
       });
       c.lineWidth = 2.2;
@@ -714,7 +571,7 @@ export class DotSphereEngine {
         this.fy[i] = o.y;
         this.fz[i] = o.d;
       }
-      const col = PALETTE[A.c];
+      const col = ACCENT[A.c];
       for (let side = 0; side < 2; side++) {
         c.beginPath();
         let prev = false;
@@ -749,7 +606,7 @@ export class DotSphereEngine {
         const st = Math.sin(th);
         const o = this.P(A.u[0] * ct + A.v[0] * st, A.u[1] * ct + A.v[1] * st, A.u[2] * ct + A.v[2] * st, yaw);
         const f = 1 - j / 8;
-        this.put(A.c, o.x, o.y, R * 0.15 * f * (0.6 + o.d * 0.6), f * (0.55 + 0.45 * o.d));
+        this.put(0, o.x, o.y, R * 0.15 * f * (0.6 + o.d * 0.6), f * (0.55 + 0.45 * o.d));
       }
     }
 
@@ -874,8 +731,6 @@ export class DotSphereEngine {
         d.sy = y;
       }
     }
-
-    this.zaps(now, dt);
 
     this.specialOver(now, dt, ch);
     c.globalAlpha = 1;

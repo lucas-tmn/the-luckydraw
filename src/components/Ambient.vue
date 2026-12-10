@@ -59,7 +59,7 @@ export default {
         if (p.y < -10) this.parts[i] = this.make(false);
         const tw = 0.65 + 0.35 * Math.sin(p.ph * 3);
         const a = p.a * tw;
-        const c = p.warm ? '155,92,255' : '255,255,255';
+        const c = p.warm ? '255,138,61' : '255,255,255';
         ctx.fillStyle = 'rgba(' + c + ',' + (a * 0.18).toFixed(3) + ')';
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r * 3.2, 0, 6.2832);
