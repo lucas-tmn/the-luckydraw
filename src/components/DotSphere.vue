@@ -126,7 +126,7 @@ export default {
   position: absolute;
   inset: 2%;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.5) 0%, rgba(124, 58, 237, 0.22) 38%, rgba(124, 58, 237, 0) 68%);
+  background: radial-gradient(circle at 50% 50%, rgba(255, 106, 19, 0.5) 0%, rgba(255, 106, 19, 0.22) 38%, rgba(255, 106, 19, 0) 68%);
   filter: blur(6px);
   animation: pulse 4.5s ease-in-out infinite;
   z-index: 0;
@@ -136,7 +136,7 @@ export default {
   position: absolute;
   inset: -6%;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, rgba(155, 92, 255, 0) 0deg, rgba(155, 92, 255, 0.2) 18deg, rgba(155, 92, 255, 0) 46deg, rgba(255, 255, 255, 0) 180deg, rgba(255, 255, 255, 0.1) 200deg, rgba(255, 255, 255, 0) 226deg);
+  background: conic-gradient(from 0deg, rgba(255, 138, 61, 0) 0deg, rgba(255, 138, 61, 0.2) 18deg, rgba(255, 138, 61, 0) 46deg, rgba(255, 255, 255, 0) 180deg, rgba(255, 255, 255, 0.1) 200deg, rgba(255, 255, 255, 0) 226deg);
   -webkit-mask: radial-gradient(circle, transparent 36%, #000 37%, #000 62%, transparent 70%);
   mask: radial-gradient(circle, transparent 36%, #000 37%, #000 62%, transparent 70%);
   animation: spin 14s linear infinite;
@@ -156,8 +156,8 @@ export default {
   position: absolute;
   inset: 3%;
   border-radius: 50%;
-  border: 1.5px solid rgba(155, 92, 255, 0.45);
-  box-shadow: 0 0 24px rgba(124, 58, 237, 0.28), inset 0 0 24px rgba(124, 58, 237, 0.12);
+  border: 1.5px solid rgba(255, 138, 61, 0.45);
+  box-shadow: 0 0 24px rgba(255, 106, 19, 0.28), inset 0 0 24px rgba(255, 106, 19, 0.12);
   animation: orbit var(--dur) linear infinite;
   &::after {
     content: '';
@@ -168,7 +168,7 @@ export default {
     height: 12px;
     border-radius: 50%;
     background: #fff;
-    box-shadow: 0 0 14px 4px rgba(155, 92, 255, 0.95);
+    box-shadow: 0 0 14px 4px rgba(255, 138, 61, 0.95);
   }
   &.o1 {
     --rx: 74deg;
@@ -193,7 +193,7 @@ export default {
     --dur: 28s;
     inset: 6%;
     border-style: dashed;
-    border-color: rgba(155, 92, 255, 0.35);
+    border-color: rgba(255, 138, 61, 0.35);
     &::after {
       display: none;
     }
@@ -206,7 +206,7 @@ export default {
   bottom: -2%;
   height: 9%;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(124, 58, 237, 0.55) 0%, rgba(124, 58, 237, 0) 70%);
+  background: radial-gradient(ellipse at center, rgba(255, 106, 19, 0.55) 0%, rgba(255, 106, 19, 0) 70%);
   filter: blur(8px);
   z-index: 0;
 }
@@ -215,7 +215,7 @@ export default {
 .is-fast {
   .halo {
     animation-duration: 0.9s;
-    background: radial-gradient(circle at 50% 50%, rgba(124, 58, 237, 0.55) 0%, rgba(124, 58, 237, 0.24) 40%, rgba(124, 58, 237, 0) 70%);
+    background: radial-gradient(circle at 50% 50%, rgba(255, 106, 19, 0.55) 0%, rgba(255, 106, 19, 0.24) 40%, rgba(255, 106, 19, 0) 70%);
   }
   .beams {
     animation-duration: 2.2s;

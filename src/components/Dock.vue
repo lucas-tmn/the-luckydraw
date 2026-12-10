@@ -152,7 +152,7 @@ export default {
     inset: -2px;
     z-index: -2;
     border-radius: 16px;
-    background: conic-gradient(from 0deg, #7c3aed, #e3d4ff, #7c3aed, #6d28d9, #7c3aed);
+    background: conic-gradient(from 0deg, #ff6a13, #ffd9bd, #ff6a13, #e5560a, #ff6a13);
     filter: blur(7px);
     opacity: 0.4;
     animation: spin 3.2s linear infinite;
@@ -188,7 +188,7 @@ export default {
   }
   &.stop {
     .glow {
-      background: conic-gradient(from 0deg, #ffffff, #9b5cff, #ffffff, #7c3aed, #ffffff);
+      background: conic-gradient(from 0deg, #ffffff, #ff8a3d, #ffffff, #ff6a13, #ffffff);
       animation-duration: 1.2s;
     }
     .in {

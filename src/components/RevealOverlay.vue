@@ -109,7 +109,7 @@ export default {
   width: 150vmax;
   height: 150vmax;
   margin: -75vmax 0 0 -75vmax;
-  background: repeating-conic-gradient(from 0deg, rgba(155, 92, 255, 0.14) 0deg 6deg, transparent 6deg 18deg);
+  background: repeating-conic-gradient(from 0deg, rgba(255, 138, 61, 0.14) 0deg 6deg, transparent 6deg 18deg);
   -webkit-mask: radial-gradient(circle, #000 0%, transparent 38%);
   mask: radial-gradient(circle, #000 0%, transparent 38%);
   animation: spin 40s linear infinite;
@@ -136,9 +136,9 @@ export default {
   letter-spacing: 0.4em;
   font-size: clamp(12px, 1.5vh, 15px);
   color: #fff;
-  background: rgba(124, 58, 237, 0.18);
-  border: 1px solid rgba(155, 92, 255, 0.6);
-  box-shadow: 0 0 30px rgba(124, 58, 237, 0.35);
+  background: rgba(255, 106, 19, 0.18);
+  border: 1px solid rgba(255, 138, 61, 0.6);
+  box-shadow: 0 0 30px rgba(255, 106, 19, 0.35);
   svg {
     color: var(--accent-2);
   }
@@ -150,12 +150,12 @@ export default {
   font-weight: 900;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  background: linear-gradient(100deg, #fff 0%, #e3d4ff 30%, #9b5cff 50%, #e3d4ff 70%, #fff 100%);
+  background: linear-gradient(100deg, #fff 0%, #ffd9bd 30%, #ff8a3d 50%, #ffd9bd 70%, #fff 100%);
   background-size: 250% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 6px 30px rgba(124, 58, 237, 0.55));
+  filter: drop-shadow(0 6px 30px rgba(255, 106, 19, 0.55));
   animation: drop 0.7s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1.3) both, shimmer 3.5s linear infinite;
 }
 .lucky {
@@ -233,9 +233,9 @@ export default {
   width: var(--w);
   padding: 20px 14px 16px;
   border-radius: 22px;
-  background: linear-gradient(180deg, #ffffff 0%, #f3ecff 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #fff1e6 100%);
   color: #17171b;
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(155, 92, 255, 0.9), 0 0 50px rgba(124, 58, 237, 0.5);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 138, 61, 0.9), 0 0 50px rgba(255, 106, 19, 0.5);
   overflow: hidden;
   opacity: 0;
   animation: card-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
@@ -261,7 +261,7 @@ export default {
     color: #fff;
     font-weight: 900;
     font-size: calc(var(--av) * 0.38);
-    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.5);
+    box-shadow: 0 8px 24px rgba(255, 106, 19, 0.5);
     img {
       width: 100%;
       height: 100%;

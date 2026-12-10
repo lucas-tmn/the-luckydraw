@@ -1,14 +1,14 @@
 /** Colour palette and timings shared by the dot sphere and the participant list. */
-export const PALETTE = [
-  [124, 58, 237], // orange
-  [255, 176, 32], // amber
-  [255, 61, 139], // pink
-  [217, 70, 239], // magenta
-  [139, 92, 246], // violet
-  [34, 211, 238], // cyan
-  [52, 245, 168], // mint
-  [163, 230, 53], // lime
-  [96, 165, 250] // blue
+// Energy points are pure white.
+export const PALETTE = [[255, 255, 255]];
+
+// Orange tones for the sphere shell, arcs and glow.
+export const ACCENT = [
+  [255, 106, 19],
+  [255, 138, 61],
+  [255, 170, 100],
+  [229, 86, 10],
+  [255, 200, 150]
 ];
 
 export const colorIndex = no => ((Math.imul(no, 2654435761) >>> 16) % PALETTE.length + PALETTE.length) % PALETTE.length;

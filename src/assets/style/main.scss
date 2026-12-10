@@ -1,9 +1,9 @@
 // ===== Design tokens: accent - black - white =====
 :root {
-  --accent: #7c3aed;
-  --accent-2: #9b5cff;
-  --accent-3: #c4a5ff;
-  --accent-d: #5b21b6;
+  --accent: #ff6a13;
+  --accent-2: #ff8a3d;
+  --accent-3: #ffc08a;
+  --accent-d: #c2410c;
   --black: #08080a;
   --ink: #111114;
   --ink-2: #17171b;
@@ -14,7 +14,7 @@
   --line-2: rgba(255, 255, 255, 0.18);
   --glass: rgba(255, 255, 255, 0.05);
   --glass-2: rgba(255, 255, 255, 0.09);
-  --grad: linear-gradient(135deg, #a77bff 0%, #7c3aed 55%, #6d28d9 100%);
+  --grad: linear-gradient(135deg, #ff9a55 0%, #ff6a13 55%, #e5560a 100%);
   --font: 'Montserrat Variable', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -61,14 +61,14 @@ button {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(124, 58, 237, 0.5) transparent;
+  scrollbar-color: rgba(255, 106, 19, 0.5) transparent;
 }
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(124, 58, 237, 0.45);
+  background: rgba(255, 106, 19, 0.45);
   border-radius: 8px;
 }
 
@@ -108,7 +108,7 @@ button {
 .btn-primary {
   background: var(--grad);
   border-color: transparent;
-  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.32);
+  box-shadow: 0 8px 24px rgba(255, 106, 19, 0.32);
   &:hover:not([disabled]) {
     background: var(--grad);
     border-color: transparent;
@@ -158,7 +158,7 @@ button {
   &:focus {
     border-color: var(--accent);
     background: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.22);
+    box-shadow: 0 0 0 3px rgba(255, 106, 19, 0.22);
   }
 }
 textarea.input {
@@ -275,7 +275,7 @@ input[type='number'].input {
     &.on {
       color: #fff;
       background: var(--grad);
-      box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35);
+      box-shadow: 0 4px 14px rgba(255, 106, 19, 0.35);
     }
     &[disabled] {
       opacity: 0.5;

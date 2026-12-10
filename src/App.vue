@@ -5,6 +5,7 @@
 
     <header class="top">
       <div class="brand">
+        <img class="logo" src="@/assets/logo.png" alt="Ashley" />
         <div class="bt">
           <div v-if="state.config.subtitle" class="sub">{{ state.config.subtitle }}</div>
           <h1>{{ state.config.title || 'Lucky Draw' }}</h1>
@@ -326,9 +327,9 @@ export default {
   position: absolute;
   inset: 0;
   z-index: 0;
-  background: radial-gradient(1100px 650px at 88% -8%, rgba(124, 58, 237, 0.26), transparent 62%),
-    radial-gradient(900px 620px at -8% 108%, rgba(124, 58, 237, 0.2), transparent 62%),
-    radial-gradient(700px 500px at 50% 55%, rgba(124, 58, 237, 0.07), transparent 70%), linear-gradient(180deg, #0c0c10, #060608);
+  background: radial-gradient(1100px 650px at 88% -8%, rgba(255, 106, 19, 0.26), transparent 62%),
+    radial-gradient(900px 620px at -8% 108%, rgba(255, 106, 19, 0.2), transparent 62%),
+    radial-gradient(700px 500px at 50% 55%, rgba(255, 106, 19, 0.07), transparent 70%), linear-gradient(180deg, #0b0a09, #060608);
   &::after {
     content: '';
     position: absolute;
@@ -359,6 +360,12 @@ export default {
   gap: 16px;
   min-width: 0;
 }
+.logo {
+  height: clamp(40px, 5.4vw, 66px);
+  width: auto;
+  flex: none;
+  filter: drop-shadow(0 4px 18px rgba(255, 106, 19, 0.35));
+}
 .bt {
   min-width: 0;
 }
@@ -376,7 +383,7 @@ h1 {
   font-weight: 900;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #ffffff 30%, #e3d4ff 100%);
+  background: linear-gradient(180deg, #ffffff 30%, #ffd9bd 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

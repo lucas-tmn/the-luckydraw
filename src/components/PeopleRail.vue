@@ -118,8 +118,8 @@ export default {
     margin-left: 4px;
     padding: 3px 10px;
     border-radius: 999px;
-    background: rgba(124, 58, 237, 0.16);
-    border: 1px solid rgba(155, 92, 255, 0.45);
+    background: rgba(255, 106, 19, 0.16);
+    border: 1px solid rgba(255, 138, 61, 0.45);
     color: #fff;
     letter-spacing: 0;
     i {

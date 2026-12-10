@@ -117,7 +117,7 @@ export default {
     &.on {
       color: #fff;
       background: var(--grad);
-      box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+      box-shadow: 0 6px 18px rgba(255, 106, 19, 0.35);
     }
   }
 }
