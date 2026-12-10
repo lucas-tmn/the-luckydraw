@@ -226,9 +226,15 @@ export class DotSphereEngine {
     });
   }
 
+  /** Hide the winners' dots (the flip-reveal overlay takes over). */
+  hideWinners() {
+    this.winners.forEach(d => (d.hidden = true));
+  }
+
   /** Every dot flies back to the list. */
   release(rowPoint) {
     this.mode = 'idle';
+    this.dots.forEach(d => (d.hidden = false));
     this.winStarted = false;
     const now = performance.now();
     const act = this.dots.filter(d => d.state !== 'list');
@@ -702,6 +708,7 @@ export class DotSphereEngine {
         d.sc = 1 + (d.scT - 1) * e2;
         d.sx = x;
         d.sy = y;
+        if (d.hidden) continue;
         const pulse = 0.5 + 0.5 * Math.sin(t * 5);
         const dia = R * 0.15 * d.base * d.sc * (1 + 0.1 * pulse);
         this.put(d.c, x, y, dia * 2.4, 0.3 + 0.2 * pulse);

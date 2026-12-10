@@ -4,7 +4,7 @@ import { getPref, setPref } from './storage';
 
 const DICT = {
   en: {
-    peopleCount: '{n} people', sampleSize: 'Sample size', fillSample: 'Generate sample list', peoplePh: 'Emma Nguyen\nLiam Tran\nOlivia Le',
+    peopleCount: '{n} people', sampleSize: 'Sample size', fillSample: 'Generate sample list', peoplePh: '85401;Emma Nguyen\n85402;Liam Tran\n85403;Olivia Le', flipHint: 'Click each spark to flip it', trollHint: 'Click the face!', peopleFormat: 'One person per line: employee code;name (e.g. 85401;Emma Nguyen). A line without a code is just a name.',
     peopleApplied: 'Participant list updated: {n} people.', peopleRemovedWinners: '{n} result(s) of removed people were cleared.',
     dataIntro: 'Data is stored in this browser only. Reset the program to return everything to its initial state.',
     resetBtn: 'Reset', resetProgram: 'Reset program', resetProgramD: 'Restores the participant list, prizes, settings and clears all draw results.', cannotUndo: 'This cannot be undone.',
@@ -27,7 +27,7 @@ const DICT = {
     resultsTitle: 'Draw results', noResults: 'No results yet. Start drawing!', notDrawn: 'Not drawn yet', clickRemove: 'Click to remove this result',
     resultsTip: 'Click a person to remove; they return to the draw pool.', exportCsv: 'Export CSV', close: 'Close', unnamedPrize: 'Unnamed prize',
     removeTitle: 'Remove result?', removeMsg: 'Remove “{who}” from {prize}? They return to the draw pool.', remove: 'Remove', removed: 'Result removed',
-    csvHead: 'Prize,Gift,No.,Name,Time',
+    csvHead: 'Prize,Gift,No.,Code,Name,Time',
     // settings
     tabPrizes: 'Prizes', tabPeople: 'Participants', tabGeneral: 'Program', tabData: 'Data', autoSaved: 'Auto-saved', done: 'Done',
     // general
@@ -64,7 +64,7 @@ const DICT = {
     sample1: 'First Prize', sample2: 'Second Prize', sample3: 'Third Prize'
   },
   vi: {
-    peopleCount: '{n} người', sampleSize: 'Số lượng mẫu', fillSample: 'Tạo danh sách mẫu', peoplePh: 'Nguyễn Văn An\nTrần Thị Bình\nLê Hoàng Cường',
+    peopleCount: '{n} người', sampleSize: 'Số lượng mẫu', fillSample: 'Tạo danh sách mẫu', peoplePh: '85401;Nguyễn Văn An\n85402;Trần Thị Bình\n85403;Lê Hoàng Cường', flipHint: 'Bấm từng đốm sáng để lật', trollHint: 'Bấm vào mặt này!', peopleFormat: 'Mỗi dòng một người: mã nhân viên;họ tên (ví dụ 85401;Nguyễn Văn An). Dòng không có mã sẽ chỉ là tên.',
     peopleApplied: 'Đã cập nhật danh sách: {n} người.', peopleRemovedWinners: 'Đã xóa {n} kết quả của những người không còn trong danh sách.',
     dataIntro: 'Dữ liệu được lưu trong trình duyệt của máy này. Đặt lại chương trình để đưa mọi thứ về trạng thái ban đầu.',
     resetBtn: 'Đặt lại', resetProgram: 'Đặt lại chương trình', resetProgramD: 'Khôi phục danh sách người tham gia, giải thưởng, cài đặt và xóa toàn bộ kết quả quay.', cannotUndo: 'Không thể hoàn tác.',
@@ -86,7 +86,7 @@ const DICT = {
     resultsTitle: 'Kết quả quay thưởng', noResults: 'Chưa có kết quả nào. Hãy bắt đầu quay!', notDrawn: 'Chưa quay', clickRemove: 'Bấm để xóa kết quả này',
     resultsTip: 'Bấm vào một người để xóa; người đó sẽ quay lại danh sách bốc thăm.', exportCsv: 'Xuất CSV', close: 'Đóng', unnamedPrize: 'Giải chưa đặt tên',
     removeTitle: 'Xóa kết quả?', removeMsg: 'Xóa “{who}” khỏi {prize}? Người này sẽ quay lại danh sách bốc thăm.', remove: 'Xóa', removed: 'Đã xóa kết quả',
-    csvHead: 'Giải thưởng,Phần quà,Số thứ tự,Họ tên,Thời gian',
+    csvHead: 'Giải thưởng,Phần quà,Số thứ tự,Mã nhân viên,Họ tên,Thời gian',
     tabPrizes: 'Giải thưởng', tabPeople: 'Người tham gia', tabGeneral: 'Chương trình', tabData: 'Dữ liệu', autoSaved: 'Tự động lưu', done: 'Xong',
     volumes: 'Âm lượng', volMusic: 'Nhạc nền', volFx: 'Hiệu ứng khi quay', volWin: 'Âm thanh chúc mừng', volumesHint: 'Áp dụng ngay và được nhớ trên trình duyệt này. Nút loa trên thanh trên cùng sẽ tắt toàn bộ âm thanh.',
     eventTitle: 'Tiêu đề chương trình', eventSub: 'Dòng phụ', 

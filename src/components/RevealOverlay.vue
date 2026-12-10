@@ -17,9 +17,8 @@
         <div class="cards">
           <div v-for="(w, i) in winners" :key="w.no" class="card" :style="{ '--i': i }">
             <div class="shine"></div>
-            <div class="avatar"><span>{{ w.no }}</span></div>
+            <div class="code">{{ w.code || w.no }}</div>
             <div class="nm" :style="{ fontSize: nameSize(w.name) }">{{ w.name || $t('no', { n: w.no }) }}</div>
-            <div v-if="w.name" class="no">{{ $t('no', { n: w.no }) }}</div>
           </div>
         </div>
 
@@ -249,37 +248,20 @@ export default {
     animation: shine 1.4s ease-out both;
     animation-delay: calc(1s + var(--i) * 0.22s);
   }
-  .avatar {
-    display: grid;
-    place-items: center;
-    width: var(--av);
-    height: var(--av);
-    margin: 0 auto 12px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--grad);
-    color: #fff;
+  .code {
+    margin: 2px auto 10px;
     font-weight: 900;
-    font-size: calc(var(--av) * 0.38);
-    box-shadow: 0 8px 24px rgba(255, 106, 19, 0.5);
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+    font-size: calc(var(--av) * 0.6);
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 4px 18px rgba(255, 106, 19, 0.28);
   }
   .nm {
     font-weight: 900;
     line-height: 1.2;
     word-break: break-word;
-  }
-  .no {
-    margin-top: 6px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--accent-d);
   }
 }
 .lg .card {
