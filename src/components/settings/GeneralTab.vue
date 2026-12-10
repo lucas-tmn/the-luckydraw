@@ -28,14 +28,45 @@
       </div>
       <div class="hint">{{ $t('specialTimeHint') }}</div>
     </div>
+
+    <div class="field">
+      <label>{{ $t('volumes') }}</label>
+      <div v-for="v in vols" :key="v.k" class="vrow">
+        <span class="vl">{{ $t(v.label) }}</span>
+        <div class="range">
+          <input v-model.number="vv[v.k]" type="range" min="0" max="100" step="5" @input="setVol(v.k)" @change="preview(v.k)" />
+          <b>{{ vv[v.k] }}%</b>
+        </div>
+      </div>
+      <div class="hint">{{ $t('volumesHint') }}</div>
+    </div>
   </div>
 </template>
 
 <script>
 import { state } from '@/helper/store';
+import { sound } from '@/helper/sound';
 
 export default {
   name: 'GeneralTab',
+  data() {
+    return {
+      vols: [
+        { k: 'music', label: 'volMusic' },
+        { k: 'fx', label: 'volFx' },
+        { k: 'win', label: 'volWin' }
+      ],
+      vv: { music: sound.getVolume('music'), fx: sound.getVolume('fx'), win: sound.getVolume('win') }
+    };
+  },
+  methods: {
+    setVol(k) {
+      sound.setVolume(k, this.vv[k]);
+    },
+    preview(k) {
+      sound.preview(k);
+    }
+  },
   computed: {
     c() {
       return state.config;
@@ -55,6 +86,16 @@ export default {
   grid-template-columns: 1fr 1fr;
   gap: 20px;
   align-items: start;
+}
+.vrow {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  align-items: center;
+  gap: 12px;
+  .vl {
+    font-size: 13px;
+    color: var(--muted);
+  }
 }
 .range {
   display: flex;

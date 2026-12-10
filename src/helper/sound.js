@@ -1,8 +1,8 @@
 /**
  * Sound:
  *  - idle background music: two music tracks (src/assets/audio) played in turn, on a loop
- *  - spin: a synthesised sci-fi effect (power-up sweep, rotating hum and whoosh, digital blips)
- *    that rises while the sphere speeds up and falls as it slows down
+ *  - spin: a playful synthesised effect (bubbly start run, glassy plinks and wooden clicks of energy
+ *    particles colliding inside the sphere) that gets busier as the sphere speeds up and calms as it slows
  *  - win: the winning jingle (src/assets/audio/winning.mp3)
  *  - special prize: synthesised energy riser and final blast
  * Levels are intentionally moderate so the sound never gets tiring.
@@ -13,10 +13,15 @@ import idle2 from '@/assets/audio/idle-2.mp3';
 import winning from '@/assets/audio/winning.mp3';
 
 const IDLE_TRACKS = [idle1, idle2];
-const MUSIC_VOL = 0.4;
-const WIN_VOL = 0.85;
+// Volume sliders (0-100): music, spin effects, winning jingle. Saved in this browser.
+const vol = {
+  music: getPref('volMusic', 40),
+  fx: getPref('volFx', 70),
+  win: getPref('volWin', 40)
+};
+const PREF_KEY = { music: 'volMusic', fx: 'volFx', win: 'volWin' };
+const level = k => Math.max(0, Math.min(100, vol[k])) / 100;
 
-const MASTER_GAIN = 0.82;
 
 let enabled = getPref('sound', true);
 let ctx = null;
@@ -25,6 +30,7 @@ let noiseBuf = null;
 let bgm = null;
 let trackNo = 0;
 let winAudio = null;
+let musicEl = null;
 let spin = null;
 let charge = null;
 
@@ -34,7 +40,7 @@ function audioCtx() {
     if (!C) return null;
     ctx = new C();
     master = ctx.createGain();
-    master.gain.value = MASTER_GAIN;
+    master.gain.value = enabled ? level('fx') : 0;
     master.connect(ctx.destination);
   }
   // Browsers only allow audio after a user gesture
@@ -124,10 +130,11 @@ function blip(c, dest, freq, gain) {
 }
 
 // ---- background music: the two idle tracks, one after the other ------------------
-function fadeAudio(el, to, ms, done) {
+function fadeAudio(el, target, ms, done) {
   const from = el.volume;
   const t0 = performance.now();
   const step = () => {
+    const to = typeof target === 'function' ? target() : target;
     const k = Math.min(1, (performance.now() - t0) / ms);
     el.volume = Math.max(0, Math.min(1, from + (to - from) * k));
     if (k < 1) requestAnimationFrame(step);
@@ -139,11 +146,12 @@ function fadeAudio(el, to, ms, done) {
 function startMusic(onBlocked) {
   const el = new Audio();
   el.preload = 'auto';
+  musicEl = el;
   let alive = true;
   const playTrack = () => {
     el.src = IDLE_TRACKS[trackNo % IDLE_TRACKS.length];
     el.volume = 0;
-    el.play().then(() => fadeAudio(el, MUSIC_VOL, 1500)).catch(() => {
+    el.play().then(() => fadeAudio(el, () => level('music'), 1500)).catch(() => {
       // autoplay blocked before the first click: let the next gesture try again
       if (alive) {
         alive = false;
@@ -158,154 +166,154 @@ function startMusic(onBlocked) {
   });
   playTrack();
   return {
-    stop() {
+    stop(now) {
       alive = false;
+      if (musicEl === el) musicEl = null;
+      if (now) {
+        el.pause();
+        return;
+      }
       fadeAudio(el, 0, 800, () => el.pause());
     }
   };
 }
 
-// ---- spin sound: sci-fi power-up, rotating hum + whoosh, digital blips ------------
-const SCALE = [440, 523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+// ---- spin sound: playful plinks of energy particles colliding inside the sphere --
+// C major pentatonic, so any random combination of plinks sounds happy.
+const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760];
+
+function panner(c, dest, p) {
+  if (!c.createStereoPanner) return dest;
+  const n = c.createStereoPanner();
+  n.pan.value = p;
+  n.connect(dest);
+  return n;
+}
+
+/** Glassy "tink": two inharmonic partials with a fast decay (a bead hitting glass). */
+function tink(c, dest, freq, gain, p) {
+  const t = c.currentTime;
+  const out = panner(c, dest, p);
+  [[1, 1], [2.76, 0.28], [5.4, 0.08]].forEach(([m, w]) => {
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'sine';
+    o.frequency.value = freq * m;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain * w, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28 / (0.6 + m * 0.4));
+    o.connect(g);
+    g.connect(out);
+    o.start(t);
+    o.stop(t + 0.35);
+  });
+}
+
+/** Wooden "tok": a very short pitch drop (a ball bumping into the wall). */
+function tok(c, dest, freq, gain, p) {
+  const t = c.currentTime;
+  const o = c.createOscillator();
+  const g = c.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(freq, t);
+  o.frequency.exponentialRampToValueAtTime(freq * 0.45, t + 0.05);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(gain, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+  o.connect(g);
+  g.connect(panner(c, dest, p));
+  o.start(t);
+  o.stop(t + 0.1);
+}
 
 function startSpin(c) {
-  const b = bus(c, 0.15);
+  const b = bus(c, 0.05);
   const t0 = performance.now();
-  const T = c.currentTime;
   let slowAt = 0;
   let alive = true;
   let timer = null;
-  let blipTimer = null;
 
-  // power-up sweep + whoosh at the start
-  const sw = c.createOscillator();
-  const swf = c.createBiquadFilter();
-  const swg = c.createGain();
-  sw.type = 'sawtooth';
-  sw.frequency.setValueAtTime(70, T);
-  sw.frequency.exponentialRampToValueAtTime(760, T + 1.1);
-  swf.type = 'lowpass';
-  swf.frequency.setValueAtTime(300, T);
-  swf.frequency.exponentialRampToValueAtTime(5000, T + 1.1);
-  swg.gain.setValueAtTime(0.0001, T);
-  swg.gain.exponentialRampToValueAtTime(0.1, T + 0.25);
-  swg.gain.exponentialRampToValueAtTime(0.0001, T + 1.4);
-  sw.connect(swf);
-  swf.connect(swg);
-  swg.connect(b);
-  sw.start(T);
-  sw.stop(T + 1.5);
-  grain(c, b, 900, 0.7, 1.2, 0.1, 'bandpass');
+  // cheerful run of notes at the start, like a game starting
+  [0, 2, 4, 5, 7].forEach((n, i) => {
+    setTimeout(() => alive && bell(c, b, SCALE[n], 0, 0.5, 0.05), i * 70);
+  });
 
-  // rotating hum: two detuned saws through a low-pass, with a tremolo that follows the spin
-  const hf = c.createBiquadFilter();
-  const hg = c.createGain();
-  hf.type = 'lowpass';
-  hf.Q.value = 3;
-  hg.gain.value = 0.05;
-  hf.connect(hg);
-  hg.connect(b);
-  const h1 = c.createOscillator();
-  const h2 = c.createOscillator();
-  h1.type = 'sawtooth';
-  h2.type = 'sawtooth';
-  h2.detune.value = 14;
-  h1.connect(hf);
-  h2.connect(hf);
-  const lfo = c.createOscillator();
-  const lg = c.createGain();
-  lg.gain.value = 0.03;
-  lfo.connect(lg);
-  lg.connect(hg.gain);
-  [h1, h2, lfo].forEach(o => o.start(T));
-
-  // whoosh sweeping left-right-left like the rotating sphere
+  // soft rolling bed that follows the spin, panning left and right
   const nz = c.createBufferSource();
   nz.buffer = whiteNoise(c);
   nz.loop = true;
   const nf = c.createBiquadFilter();
   nf.type = 'bandpass';
-  nf.Q.value = 1.6;
+  nf.frequency.value = 1500;
+  nf.Q.value = 0.8;
   const ng = c.createGain();
   ng.gain.value = 0.0001;
   nz.connect(nf);
   nf.connect(ng);
-  let pan = null;
   let plfo = null;
-  let plg = null;
   if (c.createStereoPanner) {
-    pan = c.createStereoPanner();
+    const pn = c.createStereoPanner();
     plfo = c.createOscillator();
-    plg = c.createGain();
-    plg.gain.value = 0.85;
-    plfo.connect(plg);
-    plg.connect(pan.pan);
-    ng.connect(pan);
-    pan.connect(b);
-    plfo.start(T);
+    const pg = c.createGain();
+    pg.gain.value = 0.7;
+    plfo.frequency.value = 0.8;
+    plfo.connect(pg);
+    pg.connect(pn.pan);
+    ng.connect(pn);
+    pn.connect(b);
+    plfo.start();
   } else {
     ng.connect(b);
   }
-  nz.start(T);
+  nz.start();
 
-  // 0 → 1 while the sphere speeds up, 1 → 0 while it slows down
+  // 0 -> 1 while the sphere speeds up, then falls back while it slows down
   const level = () => {
     const now = performance.now();
-    if (!slowAt) return Math.min(1, (now - t0) / 2200);
-    return 1 - Math.min(1, (now - slowAt) / 2300) * 0.92;
+    if (!slowAt) return Math.min(1, 0.25 + (now - t0) / 1800);
+    return Math.max(0.12, 1 - (now - slowAt) / 2300);
   };
 
-  const update = () => {
+  const hit = () => {
+    const k = level();
+    const r = Math.random();
+    const p = Math.random() * 1.7 - 0.85;
+    const f = SCALE[(Math.random() * SCALE.length) | 0];
+    const v = 0.5 + Math.random() * 0.5;
+    if (r < 0.6) tink(c, b, f, 0.07 * v, p);
+    else if (r < 0.85) tok(c, b, 380 + Math.random() * 420, 0.1 * v, p);
+    else grain(c, b, 7500, 1.2, 0.03, 0.035 * v, 'highpass');
+    // sometimes two particles collide almost at once
+    if (Math.random() < 0.25 * k) setTimeout(() => alive && tink(c, b, SCALE[(Math.random() * SCALE.length) | 0], 0.05 * v, -p), 30 + Math.random() * 50);
+  };
+
+  const loop = () => {
     if (!alive) return;
     const k = level();
     const t = c.currentTime;
-    const f = 62 + 70 * k * k;
-    h1.frequency.setTargetAtTime(f, t, 0.12);
-    h2.frequency.setTargetAtTime(f * 1.505, t, 0.12);
-    hf.frequency.setTargetAtTime(320 + 2100 * k, t, 0.12);
-    lfo.frequency.setTargetAtTime(2.5 + 13 * k, t, 0.12);
-    nf.frequency.setTargetAtTime(500 + 2600 * k, t, 0.12);
-    ng.gain.setTargetAtTime(0.02 + 0.09 * k, t, 0.15);
-    if (plfo) plfo.frequency.setTargetAtTime(0.5 + 3.2 * k, t, 0.12);
-    timer = setTimeout(update, 90);
+    hit();
+    ng.gain.setTargetAtTime(0.01 + 0.035 * k, t, 0.15);
+    nf.frequency.setTargetAtTime(900 + 1800 * k, t, 0.15);
+    if (plfo) plfo.frequency.setTargetAtTime(0.5 + 2.2 * k, t, 0.15);
+    timer = setTimeout(loop, 1000 / (5 + 17 * k) * (0.6 + Math.random() * 0.8));
   };
-  update();
-
-  // sparse digital blips; the higher the spin, the denser
-  const blipLoop = () => {
-    if (!alive) return;
-    const k = level();
-    const f = SCALE[(Math.random() * SCALE.length) | 0];
-    blip(c, b, f, 0.012 + 0.02 * k);
-    blipTimer = setTimeout(blipLoop, 1000 / (2.5 + 9 * k) * (0.6 + Math.random() * 0.8));
-  };
-  blipLoop();
+  loop();
 
   return {
     slow() {
       slowAt = performance.now();
-      // a short falling "power-down" sweep
-      const t = c.currentTime;
-      const o = c.createOscillator();
-      const g = c.createGain();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(1100, t);
-      o.frequency.exponentialRampToValueAtTime(110, t + 1.6);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.07, t + 0.08);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
-      o.connect(g);
-      g.connect(b);
-      o.start(t);
-      o.stop(t + 1.8);
+      // a little falling glissando as the sphere calms down
+      [9, 7, 5, 3, 1].forEach((n, i) => {
+        setTimeout(() => alive && bell(c, b, SCALE[n], 0, 0.5, 0.04), i * 110);
+      });
     },
     stop(fast) {
       alive = false;
       clearTimeout(timer);
-      clearTimeout(blipTimer);
-      fadeOut(b, c, fast ? 0.1 : 0.4);
-      const end = c.currentTime + (fast ? 0.2 : 0.6);
-      [h1, h2, lfo, nz, plfo].forEach(o => o && o.stop(end));
+      fadeOut(b, c, fast ? 0.1 : 0.3);
+      const end = c.currentTime + (fast ? 0.2 : 0.5);
+      nz.stop(end);
+      if (plfo) plfo.stop(end);
     }
   };
 }
@@ -328,8 +336,8 @@ function startCharge(c, ms) {
     o.start(t);
     return { o, g };
   };
-  const a = mk('sine', 110, 1700, 0.012, 0.085);
-  const d = mk('triangle', 55, 880, 0.01, 0.05);
+  const a = mk('sine', 220, 1500, 0.01, 0.045);
+  const d = mk('triangle', 110, 760, 0.008, 0.028);
   // fast tremolo that speeds up: sounds like energy building
   const lfo = c.createOscillator();
   const lg = c.createGain();
@@ -374,20 +382,43 @@ export const sound = {
   setEnabled(v) {
     enabled = !!v;
     setPref('sound', enabled);
+    if (master) master.gain.value = enabled ? level('fx') : 0;
     if (!enabled) {
-      this.stopBgm();
+      // muted: stop everything right away, no fade-outs
+      this.stopBgm(true);
       this.stopSpin(true);
+      if (winAudio) winAudio.pause();
+    }
+  },
+  getVolume(kind) {
+    return vol[kind];
+  },
+  /** kind: 'music' | 'fx' | 'win', v: 0-100. Applies at once and is saved. */
+  setVolume(kind, v) {
+    vol[kind] = Math.max(0, Math.min(100, Math.round(v)));
+    setPref(PREF_KEY[kind], vol[kind]);
+    if (kind === 'music' && musicEl) musicEl.volume = level('music');
+    if (kind === 'fx' && master && enabled) master.gain.value = level('fx');
+  },
+  /** Short sample so the user can judge the level while dragging a slider. */
+  preview(kind) {
+    if (!enabled) return;
+    if (kind === 'win') this.fanfare();
+    else if (kind === 'fx') {
+      const c = audioCtx();
+      if (!c) return;
+      [0, 2, 4, 6, 3].forEach((n, i) => setTimeout(() => tink(c, master, SCALE[n], 0.07, (i % 2 ? 1 : -1) * 0.5), i * 90));
     }
   },
   playBgm() {
     if (!enabled || bgm) return;
     bgm = startMusic(() => (bgm = null));
   },
-  stopBgm() {
+  stopBgm(now) {
     if (!bgm) return;
     const h = bgm;
     bgm = null;
-    h.stop();
+    h.stop(now);
   },
   playSpin() {
     if (!enabled) return;
@@ -427,7 +458,7 @@ export const sound = {
   fanfare() {
     if (!enabled) return;
     if (!winAudio) winAudio = new Audio(winning);
-    winAudio.volume = WIN_VOL;
+    winAudio.volume = level('win');
     winAudio.currentTime = 0;
     winAudio.play().catch(() => {});
   }

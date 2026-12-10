@@ -31,6 +31,7 @@ const DICT = {
     // settings
     tabPrizes: 'Prizes', tabPeople: 'Participants', tabGeneral: 'Program', tabData: 'Data', autoSaved: 'Auto-saved', done: 'Done',
     // general
+    volumes: 'Sound levels', volMusic: 'Background music', volFx: 'Spin sound effects', volWin: 'Winning sound', volumesHint: 'Changes apply at once and are remembered in this browser. The speaker button in the top bar mutes everything.',
     eventTitle: 'Event title', eventSub: 'Subtitle', 
     
     
@@ -87,6 +88,7 @@ const DICT = {
     removeTitle: 'Xóa kết quả?', removeMsg: 'Xóa “{who}” khỏi {prize}? Người này sẽ quay lại danh sách bốc thăm.', remove: 'Xóa', removed: 'Đã xóa kết quả',
     csvHead: 'Giải thưởng,Phần quà,Số thứ tự,Họ tên,Thời gian',
     tabPrizes: 'Giải thưởng', tabPeople: 'Người tham gia', tabGeneral: 'Chương trình', tabData: 'Dữ liệu', autoSaved: 'Tự động lưu', done: 'Xong',
+    volumes: 'Âm lượng', volMusic: 'Nhạc nền', volFx: 'Hiệu ứng khi quay', volWin: 'Âm thanh chúc mừng', volumesHint: 'Áp dụng ngay và được nhớ trên trình duyệt này. Nút loa trên thanh trên cùng sẽ tắt toàn bộ âm thanh.',
     eventTitle: 'Tiêu đề chương trình', eventSub: 'Dòng phụ', 
     
     
