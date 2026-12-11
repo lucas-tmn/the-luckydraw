@@ -1,10 +1,8 @@
 <template>
   <div v-if="show" class="fs" :style="boxStyle">
-    <!-- 1. the winning spark grows to the size of the sphere -->
-    <div class="orb" :class="stage" :style="orbStyle"></div>
+    <!-- the sphere shoots out one floating spark per character of the code (the sphere itself fades away) -->
     <div v-if="stage === 'burst' || stage === 'pick'" class="flash"></div>
 
-    <!-- 2. it bursts into one floating spark per character of the code -->
     <div
       v-for="(t, i) in tiles"
       v-show="stage === 'burst' || stage === 'pick'"
@@ -54,16 +52,11 @@ export default {
     getArea: { type: Function, default: null }
   },
   data() {
-    return { idx: 0, stage: 'grow', tiles: [], trollAt: -1, opened: 0, area: { cx: 0, cy: 0, R: 200, w: 600, h: 500 }, out: false, trollImg, grown: false, D: 90 };
+    return { idx: 0, stage: 'burst', tiles: [], trollAt: -1, opened: 0, area: { cx: 0, cy: 0, R: 200, w: 600, h: 500 }, out: false, trollImg, D: 90 };
   },
   computed: {
     boxStyle() {
       return { left: this.area.cx + 'px', top: this.area.cy + 'px' };
-    },
-    orbStyle() {
-      const R = this.area.R;
-      const d = this.stage === 'grow' && !this.grown ? R * 0.34 : R * 2;
-      return { width: d + 'px', height: d + 'px' };
     },
     hintTop() {
       return Math.round(this.area.h / 2 - 34);
@@ -88,29 +81,19 @@ export default {
       const a = this.getArea ? this.getArea() : null;
       if (a) this.area = a;
     },
-    /** Scatter n points over the stage (relative to the centre), at least `gap` apart. */
+    /** Spread n points across the stage from left to right (in code order), with a little random up/down offset. */
     scatter(n, D) {
       const { w, h } = this.area;
-      const A = D * 0.4; // room for the drift
-      const rx = Math.max(D, w / 2 - D * 0.75 - A);
-      const ry = Math.max(D, h / 2 - D * 0.9 - A - 20);
-      const gap = D * 1.35;
-      let best = null;
-      for (let tries = 0; tries < 80; tries++) {
-        const a0 = Math.random() * Math.PI * 2;
-        const pts = [];
-        for (let i = 0; i < n; i++) {
-          const a = a0 + (i / n) * Math.PI * 2 + rnd(-0.45, 0.45);
-          const k = n === 1 ? 0 : rnd(0.45, 1);
-          pts.push({ x: Math.cos(a) * rx * k, y: Math.sin(a) * ry * k });
-        }
-        let min = 1e9;
-        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) min = Math.min(min, Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y));
-        if (!best || min > best.min) best = { pts, min };
-        if (min >= gap) break;
+      const rx = Math.max(D, w / 2 - D * 0.9);
+      const ry = Math.max(D * 0.3, Math.min(h * 0.2, D * 0.9));
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const x = n === 1 ? 0 : -rx + (i * 2 * rx) / (n - 1);
+        // alternate up / down so neighbours never sit at the same height
+        const y = (i % 2 ? 1 : -1) * ry * rnd(0.15, 1) * (Math.random() < 0.25 ? -1 : 1);
+        pts.push({ x, y });
       }
-      // keep the reading order of the code roughly left to right
-      return best.pts.sort((a, b) => a.x - b.x);
+      return pts;
     },
     begin(i) {
       this.reset();
@@ -134,17 +117,9 @@ export default {
       this.trollAt = -1;
       this.opened = 0;
       this.out = false;
-      this.stage = 'grow';
-      this.grown = false;
-      sound.grow();
-      // next frame: start the growth transition
-      this.t1 = setTimeout(() => (this.grown = true), 60);
-      this.t2 = setTimeout(() => {
-        this.stage = 'burst';
-        this.$emit('burst'); // the sphere behind fades away
-        sound.burst();
-        this.t3 = setTimeout(() => (this.stage = 'pick'), 900);
-      }, 1700);
+      this.stage = 'burst';
+      this.$emit('burst'); // the sphere behind fades away (2 s)
+      this.t3 = setTimeout(() => (this.stage = 'pick'), 900);
     },
     // a gentle up-and-down bob only (same height for every spark, its own phase), so the left-to-right order of the code never changes
     driftStyle(t) {
@@ -198,22 +173,6 @@ export default {
   z-index: 8;
   width: 0;
   height: 0;
-}
-.orb {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, #fff 0%, #fff 14%, rgba(255, 244, 232, 0.95) 28%, rgba(255, 160, 90, 0.75) 52%, rgba(255, 106, 19, 0.35) 72%, rgba(255, 106, 19, 0) 100%);
-  box-shadow: 0 0 80px 20px rgba(255, 138, 61, 0.55);
-  transition: width 1.6s cubic-bezier(0.55, 0, 0.25, 1), height 1.6s cubic-bezier(0.55, 0, 0.25, 1), opacity 0.6s, transform 0.6s;
-  animation: throb 0.5s ease-in-out infinite alternate;
-  &.burst,
-  &.pick {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(1.15);
-  }
 }
 .flash {
   position: absolute;
@@ -347,14 +306,6 @@ export default {
   }
   100% {
     border-radius: 51% 49% 46% 54% / 46% 52% 48% 54%;
-  }
-}
-@keyframes throb {
-  from {
-    filter: brightness(1);
-  }
-  to {
-    filter: brightness(1.25);
   }
 }
 @keyframes glow {

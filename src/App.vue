@@ -262,13 +262,18 @@ export default {
       if (this.phase !== 'spinning') return;
       clearTimeout(this.tickStart);
       clearInterval(this.tick);
+      if (this.special) {
+        // The big bang: the sphere shoots out the code's sparks and fades away at once
+        sound.boom();
+        this.beginFlip();
+        return;
+      }
       this.phase = 'slowing';
       sound.slowSpin();
-      if (this.special) sound.boom();
       // The winners' dots fly to the centre, then the result opens automatically
-      this.slowT = setTimeout(this.special ? this.beginFlip : this.doReveal, SLOW_TOTAL);
+      this.slowT = setTimeout(this.doReveal, SLOW_TOTAL);
     },
-    /** Special prize: instead of showing the result at once, the winner's spark grows and bursts into one spark per character of the code. */
+    /** Special prize: instead of showing the result at once, the sphere shoots out one spark per character of the code. */
     beginFlip() {
       const items = this.pending.nos.map(no => ({ no, code: codeOf(no), name: nameOf(no) }));
       if (!items.every(i => i.code)) return this.doReveal(); // no employee codes: nothing to flip
