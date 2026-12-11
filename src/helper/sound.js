@@ -488,25 +488,95 @@ export const sound = {
     tok(c, master, 520, 0.1, 0);
     tink(c, master, SCALE[Math.min(SCALE.length - 1, (n || 1) + 1)], 0.1, 0);
   },
-  /** Flip reveal: the troll face (two falling notes). */
+  /** Flip reveal: the troll face. A cartoon "boing", then a sad trombone (wah wah wah waaah) and a cymbal tss. */
   troll() {
     const c = enabled && audioCtx();
     if (!c) return;
-    [[392, 0], [349.23, 0.28], [311.13, 0.56], [233.08, 0.84]].forEach(([f, d]) => {
-      const t = c.currentTime + d;
+    const t0 = c.currentTime;
+    // boing: a springy pitch wobble
+    const bo = c.createOscillator();
+    const bg = c.createGain();
+    const lfo = c.createOscillator();
+    const lg = c.createGain();
+    bo.type = 'sine';
+    bo.frequency.setValueAtTime(140, t0);
+    bo.frequency.exponentialRampToValueAtTime(620, t0 + 0.12);
+    bo.frequency.exponentialRampToValueAtTime(210, t0 + 0.42);
+    lfo.frequency.value = 26;
+    lg.gain.value = 70;
+    lfo.connect(lg);
+    lg.connect(bo.frequency);
+    bg.gain.setValueAtTime(0.0001, t0);
+    bg.gain.exponentialRampToValueAtTime(0.55, t0 + 0.02);
+    bg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+    bo.connect(bg);
+    bg.connect(master);
+    bo.start(t0);
+    lfo.start(t0);
+    bo.stop(t0 + 0.55);
+    lfo.stop(t0 + 0.55);
+    // sad trombone: wah, wah, wah, waaaah (the last one sags and wobbles)
+    [[233.08, 0.38, 0.3], [220, 0.76, 0.3], [207.65, 1.14, 0.3], [196, 1.52, 1.1]].forEach(([f, d, len], i) => {
+      const t = t0 + d;
+      const last = i === 3;
       const o = c.createOscillator();
+      const o2 = c.createOscillator();
+      const flt = c.createBiquadFilter();
       const g = c.createGain();
-      o.type = 'triangle';
+      o.type = 'sawtooth';
+      o2.type = 'square';
       o.frequency.setValueAtTime(f, t);
-      o.frequency.exponentialRampToValueAtTime(f * (d > 0.7 ? 0.8 : 0.97), t + (d > 0.7 ? 0.7 : 0.26));
+      o2.frequency.setValueAtTime(f * 1.005, t);
+      if (last) {
+        o.frequency.setValueAtTime(f, t + 0.25);
+        o.frequency.exponentialRampToValueAtTime(f * 0.74, t + len);
+        o2.frequency.setValueAtTime(f * 1.005, t + 0.25);
+        o2.frequency.exponentialRampToValueAtTime(f * 0.74 * 1.005, t + len);
+        const v = c.createOscillator();
+        const vg = c.createGain();
+        v.frequency.value = 6.5;
+        vg.gain.value = 5;
+        v.connect(vg);
+        vg.connect(o.detune);
+        vg.connect(o2.detune);
+        v.start(t + 0.3);
+        v.stop(t + len + 0.1);
+      }
+      // "wah": the filter opens then closes again
+      flt.type = 'lowpass';
+      flt.Q.value = 3;
+      flt.frequency.setValueAtTime(260, t);
+      flt.frequency.exponentialRampToValueAtTime(1500, t + 0.11);
+      flt.frequency.exponentialRampToValueAtTime(380, t + len);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.16, t + 0.03);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + (d > 0.7 ? 0.75 : 0.28));
-      o.connect(g);
+      g.gain.exponentialRampToValueAtTime(0.5, t + 0.04);
+      g.gain.setValueAtTime(0.5, t + len * 0.7);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.05);
+      o.connect(flt);
+      o2.connect(flt);
+      flt.connect(g);
       g.connect(master);
       o.start(t);
-      o.stop(t + 0.8);
+      o2.start(t);
+      o.stop(t + len + 0.1);
+      o2.stop(t + len + 0.1);
     });
+    // cymbal "tss" to finish the joke
+    const n = c.createBufferSource();
+    n.buffer = whiteNoise(c);
+    const hp = c.createBiquadFilter();
+    const ng = c.createGain();
+    hp.type = 'highpass';
+    hp.frequency.value = 6000;
+    const tt = t0 + 2.7;
+    ng.gain.setValueAtTime(0.0001, tt);
+    ng.gain.exponentialRampToValueAtTime(0.35, tt + 0.01);
+    ng.gain.exponentialRampToValueAtTime(0.0001, tt + 0.5);
+    n.connect(hp);
+    hp.connect(ng);
+    ng.connect(master);
+    n.start(tt);
+    n.stop(tt + 0.6);
   },
   pop() {
     const c = enabled && audioCtx();

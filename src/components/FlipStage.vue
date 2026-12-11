@@ -13,8 +13,7 @@
       :class="{ still: t.troll }"
       :style="{ left: t.x + 'px', top: t.y + 'px' }"
     >
-      <div class="dx" :style="driftStyle(t, 'x')">
-        <div class="dy" :style="driftStyle(t, 'y')">
+      <div class="dy" :style="driftStyle(t)">
           <button
             class="tile"
             :class="[t.state, { out: out, troll: t.troll }]"
@@ -28,7 +27,6 @@
               <template v-else>{{ t.ch }}</template>
             </span>
           </button>
-        </div>
       </div>
     </div>
 
@@ -130,11 +128,8 @@ export default {
         troll: false,
         x: Math.round(pts[k].x),
         y: Math.round(pts[k].y),
-        ax: Math.round(rnd(0.25, 0.5) * this.D) * (Math.random() < 0.5 ? -1 : 1),
-        ay: Math.round(rnd(0.25, 0.5) * this.D) * (Math.random() < 0.5 ? -1 : 1),
-        px: rnd(6, 10).toFixed(1),
-        py: rnd(7, 12).toFixed(1),
-        d0: -rnd(0, 10).toFixed(1)
+        py: (3.6).toFixed(1),
+        d0: -rnd(0, 3.6).toFixed(1)
       }));
       this.trollAt = -1;
       this.opened = 0;
@@ -151,10 +146,9 @@ export default {
         this.t3 = setTimeout(() => (this.stage = 'pick'), 900);
       }, 1700);
     },
-    driftStyle(t, axis) {
-      return axis === 'x'
-        ? { '--a': t.ax + 'px', '--p': t.px + 's', '--d': t.d0 + 's' }
-        : { '--a': t.ay + 'px', '--p': t.py + 's', '--d': t.d0 / 2 + 's' };
+    // a gentle up-and-down bob only (same height for every spark, its own phase), so the left-to-right order of the code never changes
+    driftStyle(t) {
+      return { '--a': Math.round(this.D * 0.13) + 'px', '--p': t.py + 's', '--d': t.d0 + 's' };
     },
     tileStyle(t, i) {
       return {
@@ -235,30 +229,20 @@ export default {
   pointer-events: none;
 }
 
-// each spark: static position -> slow drift on x -> slow drift on y (different periods, so it wanders)
+// each spark: fixed position + a gentle up-and-down bob
 .pos {
   position: absolute;
   width: 0;
   height: 0;
 }
-.dx,
 .dy {
   position: absolute;
   width: 0;
   height: 0;
-  animation: drift var(--p) ease-in-out var(--d) infinite alternate;
-}
-.dx {
-  --axis: x;
-  animation-name: drift-x;
-}
-.dy {
-  animation-name: drift-y;
+  animation: drift-y var(--p) ease-in-out var(--d) infinite alternate;
 }
 // the pointer is over a spark: it holds still so it can be clicked
-.pos:hover .dx,
 .pos:hover .dy,
-.pos.still .dx,
 .pos.still .dy {
   animation-play-state: paused;
 }
@@ -288,7 +272,7 @@ export default {
   }
   .face {
     position: absolute;
-    inset: 0;
+    inset: -30%;
     display: grid;
     place-items: center;
     // an uneven, softly morphing outline so it reads as a spot of light rather than a perfect circle
@@ -298,29 +282,28 @@ export default {
     animation: morph 7s ease-in-out infinite alternate;
   }
   .front {
-    background: radial-gradient(circle closest-side, #fff 0%, #fff 20%, rgba(255, 238, 220, 0.92) 38%, rgba(255, 160, 90, 0.55) 58%, rgba(255, 106, 19, 0.2) 78%, rgba(255, 106, 19, 0) 100%);
-    box-shadow: 0 0 40px 12px rgba(255, 138, 61, 0.45);
+    // the glow is part of the gradient (no box-shadow, which would leave a dark rim inside the circle)
+    background: radial-gradient(circle closest-side, #fff 0%, #fff 16%, rgba(255, 244, 232, 0.92) 28%, rgba(255, 190, 130, 0.62) 42%, rgba(255, 138, 61, 0.34) 58%, rgba(255, 106, 19, 0.14) 76%, rgba(255, 106, 19, 0) 100%);
     animation: morph 7s ease-in-out infinite alternate, glow 1.4s ease-in-out infinite alternate;
   }
   &:not(:disabled):hover .front {
-    box-shadow: 0 0 60px 22px rgba(255, 170, 100, 0.7);
+    filter: brightness(1.25);
   }
   .back {
     transform: rotateY(180deg);
-    background: radial-gradient(circle closest-side, #ff9a55 0%, #ff6a13 46%, rgba(255, 106, 19, 0.8) 68%, rgba(255, 106, 19, 0.38) 100%);
-    box-shadow: 0 0 38px 8px rgba(255, 106, 19, 0.38);
+    background: radial-gradient(circle closest-side, #ffb070 0%, #ff7a1a 26%, rgba(255, 106, 19, 0.85) 40%, rgba(255, 106, 19, 0.45) 56%, rgba(255, 106, 19, 0.16) 76%, rgba(255, 106, 19, 0) 100%);
     text-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
     img {
-      width: 100%;
-      height: 100%;
+      width: 66.7%;
+      height: 66.7%;
       object-fit: cover;
-      border-radius: inherit;
-      -webkit-mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
-      mask-image: radial-gradient(circle closest-side, #000 60%, transparent 100%);
+      border-radius: 50%;
+      -webkit-mask-image: radial-gradient(circle closest-side, #000 62%, transparent 100%);
+      mask-image: radial-gradient(circle closest-side, #000 62%, transparent 100%);
     }
   }
   &.troll .back {
-    background: radial-gradient(circle closest-side, #fff 0%, #fff 55%, rgba(255, 138, 61, 0.6) 80%, rgba(255, 106, 19, 0) 100%);
+    background: radial-gradient(circle closest-side, #fff 0%, #fff 38%, rgba(255, 190, 130, 0.6) 56%, rgba(255, 106, 19, 0.2) 76%, rgba(255, 106, 19, 0) 100%);
   }
   &.open {
     .front {
@@ -346,14 +329,6 @@ export default {
   background: rgba(8, 8, 10, 0.72);
   border: 1px solid rgba(255, 138, 61, 0.45);
   pointer-events: none;
-}
-@keyframes drift-x {
-  from {
-    transform: translateX(calc(var(--a) * -1));
-  }
-  to {
-    transform: translateX(var(--a));
-  }
 }
 @keyframes drift-y {
   from {
