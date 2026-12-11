@@ -39,7 +39,10 @@ export default {
   },
   watch: {
     hidden(v) {
-      if (this.cv) this.cv.style.opacity = v ? '0' : '1';
+      if (this.cv) {
+        this.cv.style.transition = 'opacity ' + (v ? '2s' : '0.9s');
+        this.cv.style.opacity = v ? '0' : '1';
+      }
     },
     dots(v) {
       if (this.engine) this.engine.setDots(v);
@@ -128,6 +131,7 @@ export default {
 }
 .gone .sq {
   opacity: 0;
+  transition-duration: 2s;
 }
 .drag {
   position: absolute;
