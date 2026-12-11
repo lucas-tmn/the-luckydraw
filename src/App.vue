@@ -37,10 +37,10 @@
 
       <section class="stage">
         <div class="stage-sphere">
-          <DotSphere ref="sphere" :dots="rows" :phase="phase" :winners="heroNos" :special="special" :charge-ms="chargeMs" :get-row-point="rowPoint" />
+          <DotSphere ref="sphere" :hidden="sphereHidden" :dots="rows" :phase="phase" :winners="heroNos" :special="special" :charge-ms="chargeMs" :get-row-point="rowPoint" />
         </div>
         <Dock
-          :phase="phase"
+          :phase="phase === 'flip' ? 'slowing' : phase"
           :progress="progress"
           :seconds-left="secondsLeft"
           :spin-seconds="spinMs / 1000"
@@ -65,7 +65,7 @@
       <PrizeTabs class="right" :selected-id="selectedId" :locked="locked" @select="selectedId = $event" @settings="openSettings('prizes')" />
     </main>
 
-    <FlipStage :show="flip.show" :items="flip.items" :get-area="flipArea" @done="flipDone" />
+    <FlipStage :show="flip.show" :items="flip.items" :get-area="flipArea" @burst="sphereHidden = true" @done="flipDone" />
     <RevealOverlay :show="reveal.show" :prize="reveal.prize" :winners="reveal.winners" @close="closeReveal" />
     <GuideModal v-if="showGuide" @close="showGuide = false" />
     <ResultsModal v-if="showResults" @close="showResults = false" />
@@ -107,6 +107,7 @@ export default {
       secondsLeft: 0,
       reveal: { show: false, prize: null, winners: [] },
       flip: { show: false, items: [] },
+      sphereHidden: false,
       heroNos: [],
       showSettings: false,
       settingsTab: 'people',
@@ -300,6 +301,7 @@ export default {
     closeReveal() {
       if (this.phase !== 'reveal') return;
       this.reveal.show = false;
+      this.sphereHidden = false;
       this.phase = 'idle';
       sound.playBgm();
     },
